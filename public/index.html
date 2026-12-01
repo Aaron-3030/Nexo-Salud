@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nexo Salud</title>
+  <meta name="color-scheme" content="light dark">
+  <script src="/js/tema.js"></script>
+  <link rel="icon" type="image/svg+xml" href="/css/nexo-marca.svg">
+  
+  <!-- Estilos del Sistema -->
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/styles.css">
+  
+  <!-- Fuentes e Iconos -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap">
+</head>
+<body>
+  <a class="saltar-contenido" href="#main-content">Ir al contenido principal</a>
+
+  <!-- ── 1. SIDEBAR / MENÚ DE NAVEGACIÓN ── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <img class="marca-icono" src="/css/nexo-marca.svg" width="44" height="44" alt="">
+      <div class="sidebar-title-group">
+        <h1>Nexo Salud</h1>
+        <span>Gestión clínica</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Navegación principal">
+      <div class="nav-grupo" >
+        <p class="nav-grupo-titulo">General</p>
+        <button type="button" class="nav-item active" data-view="dashboard" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg><span>Inicio</span>
+        </button>
+        <button type="button" class="nav-item" data-view="cuenta" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/></svg><span>Mi cuenta</span>
+        </button>
+      </div>
+      <div class="nav-grupo" hidden>
+        <p class="nav-grupo-titulo">Atención médica</p>
+        <button type="button" class="nav-item" data-view="pacientes" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 21v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2M17 4a3 3 0 0 1 0 6m1 4a5 5 0 0 1 3 5v2"/></svg><span>Pacientes</span>
+        </button>
+        <button type="button" class="nav-item" data-view="citas" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-12 5h8"/></svg><span>Citas</span>
+        </button>
+        <button type="button" class="nav-item" data-view="agenda" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4m8-4v4M3 10h18m-12 5h1m4 0h1m-7 3h1"/></svg><span>Calendario</span>
+        </button>
+        <button type="button" class="nav-item" data-view="historial" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7m-7 4h5"/></svg><span>Historial clínico</span>
+        </button>
+      </div>
+      <div class="nav-grupo" hidden>
+        <p class="nav-grupo-titulo">Administración</p>
+        <button type="button" class="nav-item" data-view="profesionales" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m-3 4v6m-3-3h6"/><rect x="4" y="7" width="16" height="13" rx="2"/></svg><span>Profesionales y sedes</span>
+        </button>
+        <button type="button" class="nav-item" data-view="usuarios" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 7 3v5a9 9 0 0 1-7 9 9 9 0 0 1-7-9V6z"/><path d="m9 12 2 2 4-4"/></svg><span>Usuarios y permisos</span>
+        </button>
+      </div>
+      <div class="nav-grupo" hidden>
+        <p class="nav-grupo-titulo">Supervisión</p>
+        <button type="button" class="nav-item" data-view="reportes" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16M8 16v-4m4 4V8m4 8V5"/></svg><span>Reportes</span>
+        </button>
+        <button type="button" class="nav-item" data-view="actividad" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h4l2-6 4 12 2-6h4"/><circle cx="4" cy="12" r="1"/><circle cx="20" cy="12" r="1"/></svg><span>Registro de actividad</span>
+        </button>
+      </div>
+      <div class="nav-grupo" hidden>
+        <p class="nav-grupo-titulo">Herramientas académicas</p>
+        <button type="button" class="nav-item" data-view="distribucion" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v4H4zm0 10h16v4H4zm5-6v6m6-6v6"/></svg><span>Sedes y registros</span>
+        </button>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="perfil-cuenta">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/></svg>
+        <strong id="perfil-rol">Mi cuenta</strong>
+      </div>
+    </div>
+  </aside>
+  <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+  <!-- ── 2. CONTENIDO PRINCIPAL ── -->
+  <main class="main-wrapper" id="main-content" tabindex="-1">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" id="btn-menu" class="menu-toggle" aria-label="Abrir menú de navegación" aria-controls="sidebar" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="4" x2="20" y1="7" y2="7"/>
+            <line x1="4" x2="20" y1="12" y2="12"/>
+            <line x1="4" x2="20" y1="17" y2="17"/>
+          </svg>
+        </button>
+        <h2 id="topbar-title" class="page-title">Inicio</h2>
+      </div>
+      <div class="topbar-right">
+        <button class="tema-control" type="button" role="switch" aria-checked="false" data-tema-control>Modo oscuro</button>
+        <button type="button" id="btn-refresh-data" class="btn btn-secondary btn-sm" title="Actualizar información" aria-label="Actualizar información">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+            <path d="M16 21h5v-5"/>
+          </svg>
+          <span>Actualizar</span>
+        </button>
+        <button type="button" id="btn-cerrar-sesion" class="btn btn-secondary btn-sm" title="Cerrar sesión">Cerrar sesión</button>
+      </div>
+    </header>
+
+    <!-- Contenedor Dinámico de Vistas -->
+    <div class="views-container">
+
+      <!-- ========================================== -->
+      <!-- VISTA 1: DASHBOARD GENERAL                 -->
+      <!-- ========================================== -->
+      <section id="view-dashboard" class="view-section active">
+        <div class="vista-cabecera inicio-bienvenida">
+          <div><h2 id="inicio-titulo">Inicio</h2><p id="inicio-contexto"></p></div>
+          <time id="inicio-fecha"></time>
+        </div>
+        <div id="gestion-dashboard" aria-live="polite"></div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VISTA 2: PACIENTES (FRAGMENTACIÓN VERTICAL) -->
+      <!-- ========================================== -->
+      <section id="view-pacientes" class="view-section">
+        <div class="vista-cabecera"><h2>Directorio de pacientes</h2><p>Busca una persona por su nombre y consulta su ficha.</p></div>
+        <div class="table-toolbar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" x2="16.65" y1="21" y2="16.65"/>
+            </svg>
+            <input type="search" id="input-search-paciente" placeholder="Buscar por nombres o apellidos..." aria-label="Buscar paciente" autocomplete="off" maxlength="161">
+          </div>
+
+          <div class="filter-actions">
+            <!-- Alternador de Vista Vertical -->
+            <div class="view-toggle-wrapper" role="group" aria-label="Modo de consulta de pacientes">
+              <span>Vista</span>
+              <button type="button" id="toggle-paciente-join" class="toggle-btn" aria-pressed="false" data-requiere-operacion>Ficha completa</button>
+              <button type="button" id="toggle-paciente-public" class="toggle-btn active" aria-pressed="true">Datos básicos</button>
+            </div>
+
+            <button type="button" id="btn-nuevo-paciente" class="btn btn-primary" data-requiere-operacion>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" x2="12" y1="5" y2="19"/>
+                <line x1="5" x2="19" y1="12" y2="12"/>
+              </svg>
+              <span>Nuevo paciente</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-responsive">
+            <table class="data-table tabla-operativa" role="table">
+              <thead>
+                <tr>
+                  <th scope="col">Código</th>
+                  <th scope="col">Paciente</th>
+                  <th scope="col">Sede</th>
+                  <th scope="col">Sexo</th>
+                  <th scope="col">F. Nacimiento</th>
+                  <th scope="col" class="col-sensible">DNI</th>
+                  <th scope="col" class="col-sensible">Teléfono</th>
+                  <th scope="col" data-requiere-operacion>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="pacientes-table-body">
+                <tr><td colspan="9" class="empty-state">Cargando pacientes...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <nav id="paginacion-pacientes" class="tabla-paginacion" aria-label="Páginas de pacientes" hidden>
+            <button type="button" class="btn btn-secondary btn-sm" data-pagina-anterior disabled>Anterior</button>
+            <span data-pagina-etiqueta aria-live="polite">Página 1</span>
+            <button type="button" class="btn btn-secondary btn-sm" data-pagina-siguiente disabled>Siguiente</button>
+          </nav>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VISTA 3: CITAS (FRAGMENTACIÓN HORIZONTAL)  -->
+      <!-- ========================================== -->
+      <section id="view-citas" class="view-section">
+        <div class="vista-cabecera"><h2>Agenda de citas</h2><p>Consulta las citas de cada sede y revisa su estado.</p></div>
+        <div class="table-toolbar">
+          <div class="filter-actions">
+            <!-- Selector de fragmento por sede -->
+            <div id="tabs-sede" class="view-toggle-wrapper" role="group" aria-label="Filtrar citas por sede">
+              <span>Sede</span>
+              <button type="button" class="toggle-btn tab-sede active" data-sede="" aria-pressed="true">Todas las sedes</button>
+              <button type="button" class="toggle-btn tab-sede" data-sede="1" aria-pressed="false">Ica</button>
+              <button type="button" class="toggle-btn tab-sede" data-sede="2" aria-pressed="false">Lima</button>
+              <button type="button" class="toggle-btn tab-sede" data-sede="3" aria-pressed="false">Arequipa</button>
+            </div>
+
+            <!-- Filtro de estado -->
+            <select id="select-filtro-estado-cita" class="form-control" style="width: auto;" aria-label="Filtrar citas por estado">
+              <option value="">Todos los estados</option>
+              <option value="PROGRAMADA">Programada</option>
+              <option value="ATENDIDA">Atendida</option>
+              <option value="CANCELADA">Cancelada</option>
+            </select>
+          </div>
+
+          <button type="button" id="btn-nueva-cita" class="btn btn-primary" data-requiere-operacion>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" x2="12" y1="5" y2="19"/>
+              <line x1="5" x2="19" y1="12" y2="12"/>
+            </svg>
+            <span>Agendar cita</span>
+          </button>
+        </div>
+
+        <div class="table-card">
+          <div class="table-responsive">
+            <table class="data-table tabla-operativa" role="table">
+              <thead>
+                <tr>
+                  <th scope="col">N.° Cita</th>
+                  <th scope="col">Paciente</th>
+                  <th scope="col">Médico</th>
+                  <th scope="col">Sede</th>
+                  <th scope="col">Fecha y hora</th>
+                  <th scope="col" data-requiere-operacion>Motivo</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col" data-requiere-operacion>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="citas-table-body">
+                <tr><td colspan="8" class="empty-state">Cargando citas...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <nav id="paginacion-citas" class="tabla-paginacion" aria-label="Páginas de citas" hidden>
+            <button type="button" class="btn btn-secondary btn-sm" data-pagina-anterior disabled>Anterior</button>
+            <span data-pagina-etiqueta aria-live="polite">Página 1</span>
+            <button type="button" class="btn btn-secondary btn-sm" data-pagina-siguiente disabled>Siguiente</button>
+          </nav>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VISTA 4: MONITOR DE FRAGMENTACIÓN TÉCNICA  -->
+      <!-- ========================================== -->
+      <section id="view-distribucion" class="view-section">
+        <div class="vista-cabecera"><h2>Sedes y registros</h2><p>Consulta los registros por sede y comprueba que estén completos.</p></div>
+        <div class="panel-card" style="margin-bottom: 1.5rem;">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2>Registros por tipo</h2>
+              <p>Citas y fichas registradas en el sistema.</p>
+            </div>
+            <button type="button" id="btn-refresh-monitor" class="btn btn-secondary btn-sm">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+              <span>Actualizar</span>
+            </button>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Registro</th>
+                  <th scope="col">Información</th>
+                  <th scope="col">Cantidad</th>
+                </tr>
+              </thead>
+              <tbody id="monitor-fragmentos-body">
+                <tr><td colspan="3" class="empty-state">Cargando registros…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Verificación de la fragmentación con los datos actuales (solo lectura) -->
+        <div class="panel-card" style="margin-bottom: 1.5rem;">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2>Revisión de registros</h2>
+              <p>Comprueba que las fichas estén completas y las citas correspondan a su sede.</p>
+            </div>
+            <button type="button" id="btn-verificar-fragmentacion" class="btn btn-secondary btn-sm">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M9 12l2 2 4-4"/>
+                <circle cx="12" cy="12" r="9"/>
+              </svg>
+              <span>Verificar ahora</span>
+            </button>
+          </div>
+          <div id="verificacion-resultado" aria-live="polite">
+            <p class="empty-state">Revisando registros…</p>
+          </div>
+        </div>
+
+        <!-- Banco de Pruebas de Atomicidad y Rollback (Demostración de Evaluación) -->
+        <details class="panel-card demo-panel" data-requiere-demo>
+          <summary>Prueba con fichas ficticias</summary>
+          <p class="demo-ayuda">Comprueba que el sistema rechace un DNI duplicado sin guardar fichas de prueba.</p>
+          <div class="demo-acciones">
+            <button type="button" id="btn-simular-rollback" class="btn btn-secondary">Ejecutar prueba</button>
+            <div id="rollback-result-box" aria-live="polite"></div>
+          </div>
+        </details>
+        <details class="panel-card detalle-academico">
+          <summary>Información académica</summary>
+          <p>La ficha del paciente reúne datos básicos y antecedentes mediante un código común. Las citas se guardan por sede y se reúnen en la agenda general.</p>
+          <p>En la base de datos, estas técnicas se llaman fragmentación vertical y horizontal. Se reconstruyen con <code>JOIN</code> y <code>UNION ALL</code>.</p>
+        </details>
+      </section>
+
+      <section id="view-agenda" class="view-section">
+        <div class="vista-cabecera"><h2>Calendario</h2><p>Consulta la agenda y encuentra un horario disponible.</p></div>
+        <div id="gestion-agenda" class="gestion-vista"></div>
+      </section>
+
+      <section id="view-historial" class="view-section">
+        <div class="vista-cabecera"><h2>Historial clínico</h2><p>Revisa las atenciones y registra las de tu propia agenda.</p></div>
+        <div id="gestion-historial" class="gestion-vista"></div>
+      </section>
+
+      <section id="view-profesionales" class="view-section">
+        <div class="vista-cabecera"><h2>Profesionales</h2><p>Organiza profesionales, especialidades y horarios por sede.</p></div>
+        <div id="gestion-profesionales" class="gestion-vista"></div>
+      </section>
+
+      <section id="view-usuarios" class="view-section">
+        <div class="vista-cabecera"><h2>Usuarios y permisos</h2><p>Administra las cuentas y sus accesos al sistema.</p></div>
+        <div id="gestion-usuarios" class="gestion-vista"></div>
+      </section>
+
+      <section id="view-reportes" class="view-section">
+        <div class="vista-cabecera"><h2>Reportes</h2><p>Consulta indicadores y descarga reportes de gestión.</p></div>
+        <div id="gestion-reportes" class="gestion-vista"></div>
+      </section>
+
+      <section id="view-actividad" class="view-section">
+        <div class="vista-cabecera"><h2>Registro de actividad</h2><p>Consulta los cambios registrados por el sistema.</p></div>
+        <div id="gestion-actividad" class="gestion-vista"></div>
+      </section>
+
+      <section id="view-cuenta" class="view-section">
+        <div class="vista-cabecera"><h2>Mi cuenta</h2><p>Actualiza la contraseña de tu cuenta.</p></div>
+        <div id="gestion-cuenta" class="gestion-vista"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ── 3. MODALES DE LA APLICACIÓN ── -->
+
+  <!-- Modal Paciente (Crear / Editar) -->
+  <div id="modal-paciente" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-paciente-title" aria-hidden="true">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h2 id="modal-paciente-title">Registrar paciente</h2>
+        <button type="button" class="modal-close-btn" data-close-modal="modal-paciente" aria-label="Cerrar ventana">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" x2="6" y1="6" y2="18"/>
+            <line x1="6" x2="18" y1="6" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="form-paciente">
+        <input type="hidden" id="paciente-id">
+        <div class="modal-body">
+          <!-- Stepper Indicator -->
+          <div class="form-stepper" id="stepper-paciente">
+            <div class="step-indicator active" id="step-ind-paciente-1">
+              <span class="step-badge">1</span>
+              <span>Identificación Básica</span>
+            </div>
+            <div class="step-line" id="step-line-paciente"></div>
+            <div class="step-indicator" id="step-ind-paciente-2">
+              <span class="step-badge">2</span>
+              <span>Contacto y Salud</span>
+            </div>
+          </div>
+
+          <!-- Paso 1: Datos Personales (Identificación) -->
+          <div class="step-pane" id="pane-paciente-1">
+            <fieldset class="form-fieldset">
+              <legend class="form-legend publico">1. Datos Personales</legend>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="paciente-nombres">Nombres *</label>
+                  <input type="text" id="paciente-nombres" class="form-control" required placeholder="Ej: Carlos Alberto" maxlength="80" autocomplete="off">
+                </div>
+                <div class="form-group">
+                  <label for="paciente-apellidos">Apellidos *</label>
+                  <input type="text" id="paciente-apellidos" class="form-control" required placeholder="Ej: Ramos Mendoza" maxlength="80" autocomplete="off">
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="paciente-nacimiento">Fecha de nacimiento *</label>
+                  <input type="date" id="paciente-nacimiento" class="form-control" required min="1900-01-01">
+                </div>
+                <div class="form-group">
+                  <label for="paciente-sexo">Sexo *</label>
+                  <select id="paciente-sexo" class="form-control" required>
+                    <option value="">Seleccione...</option>
+                    <option value="M">Masculino</option>
+                    <option value="F">Femenino</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="paciente-sede">Sede de registro *</label>
+                <select id="paciente-sede" class="form-control" required>
+                  <option value="1">Sede Ica</option>
+                  <option value="2">Sede Lima</option>
+                  <option value="3">Sede Arequipa</option>
+                </select>
+                <span class="form-hint">Clínica donde se abrirá el expediente principal</span>
+              </div>
+            </fieldset>
+          </div>
+
+          <!-- Paso 2: Contacto y Antecedentes (Sensible) -->
+          <div class="step-pane hidden-step" id="pane-paciente-2">
+            <fieldset id="fieldset-sensible" class="form-fieldset">
+              <legend class="form-legend sensible">2. Contacto y Antecedentes Médicos</legend>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="paciente-dni">DNI (8 dígitos) *</label>
+                  <input type="text" id="paciente-dni" class="form-control" maxlength="8" pattern="[0-9]{8}" required placeholder="Ej: 71234567" inputmode="numeric" autocomplete="off" title="Exactamente 8 dígitos">
+                  <span class="form-hint">Documento único de identidad para el expediente</span>
+                </div>
+                <div class="form-group">
+                  <label for="paciente-telefono">Teléfono</label>
+                  <input type="text" id="paciente-telefono" class="form-control" placeholder="Ej: 956123456" maxlength="15" inputmode="tel" autocomplete="off" pattern="[0-9+\(\)\- ]{6,15}" title="Entre 6 y 15 caracteres: dígitos, espacios y los símbolos + ( ) -">
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="paciente-correo">Correo electrónico</label>
+                  <input type="email" id="paciente-correo" class="form-control" placeholder="carlos@correo.pe" maxlength="100" autocomplete="off">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="paciente-direccion">Dirección</label>
+                <input type="text" id="paciente-direccion" class="form-control" placeholder="Ej: Calle Los Tulipanes 123" maxlength="150">
+              </div>
+
+            </fieldset>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-paciente">Cancelar</button>
+          <div class="stepper-nav-btns">
+            <button type="button" id="btn-paciente-prev" class="btn btn-secondary hidden-step">← Volver</button>
+            <button type="button" id="btn-paciente-next" class="btn btn-primary">Continuar a Contacto →</button>
+            <button type="submit" id="btn-submit-paciente" class="btn btn-primary hidden-step">Guardar paciente</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Cita (Crear / Editar) -->
+  <div id="modal-cita" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-cita-title" aria-hidden="true">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h2 id="modal-cita-title">Agendar cita Médica</h2>
+        <button type="button" class="modal-close-btn" data-close-modal="modal-cita" aria-label="Cerrar ventana">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" x2="6" y1="6" y2="18"/>
+            <line x1="6" x2="18" y1="6" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="form-cita">
+        <input type="hidden" id="cita-id">
+        <div class="modal-body">
+          <!-- Stepper Indicator -->
+          <div class="form-stepper" id="stepper-cita">
+            <div class="step-indicator active" id="step-ind-cita-1">
+              <span class="step-badge">1</span>
+              <span>Atención y Médico</span>
+            </div>
+            <div class="step-line" id="step-line-cita"></div>
+            <div class="step-indicator" id="step-ind-cita-2">
+              <span class="step-badge">2</span>
+              <span>Horario y Motivo</span>
+            </div>
+          </div>
+
+          <!-- Paso 1: Paciente, Sede y Especialista -->
+          <div class="step-pane" id="pane-cita-1">
+            <div class="form-group">
+              <label for="cita-paciente">Paciente *</label>
+              <select id="cita-paciente" class="form-control" required>
+                <option value="">Seleccione el paciente...</option>
+              </select>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="cita-sede">Sede *</label>
+                <select id="cita-sede" class="form-control" required>
+                  <option value="1">Sede Ica</option>
+                  <option value="2">Sede Lima</option>
+                  <option value="3">Sede Arequipa</option>
+                </select>
+                <span class="form-hint">Clínica donde se brindará la consulta médica</span>
+              </div>
+
+              <div class="form-group">
+                <label for="cita-medico">Médico *</label>
+                <select id="cita-medico" class="form-control" required>
+                  <option value="">Seleccione la sede primero...</option>
+                </select>
+                <span class="form-hint">Profesionales disponibles en la sede</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Paso 2: Fecha, Hora y Motivo -->
+          <div class="step-pane hidden-step" id="pane-cita-2">
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="cita-fecha-hora">Fecha y hora de la Cita *</label>
+                <input type="datetime-local" id="cita-fecha-hora" class="form-control" required>
+              </div>
+
+              <div class="form-group" id="grupo-cita-estado">
+                <label for="cita-estado">Estado de la cita</label>
+                <select id="cita-estado" class="form-control">
+                  <option value="PROGRAMADA">Programada</option>
+                  <option value="ATENDIDA">Atendida</option>
+                  <option value="CANCELADA">Cancelada</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="cita-motivo">Motivo de la consulta *</label>
+              <input type="text" id="cita-motivo" class="form-control" required placeholder="Ej: Control de rutina / Consulta cardiológica" maxlength="150">
+              <span class="form-hint">Describe brevemente la molestia o consulta</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-cita">Cancelar</button>
+          <div class="stepper-nav-btns">
+            <button type="button" id="btn-cita-prev" class="btn btn-secondary hidden-step">← Volver</button>
+            <button type="button" id="btn-cita-next" class="btn btn-primary">Continuar a Horario →</button>
+            <button type="submit" id="btn-submit-cita" class="btn btn-primary hidden-step">Guardar cita</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de Confirmación para Eliminaciones -->
+  <div id="modal-confirm" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-confirm-title" aria-hidden="true">
+    <div class="modal-container" style="max-width: 440px;">
+      <div class="modal-header">
+        <h2 id="modal-confirm-title">Confirmar eliminación</h2>
+        <button type="button" class="modal-close-btn" data-close-modal="modal-confirm" aria-label="Cerrar ventana">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" x2="6" y1="6" y2="18"/>
+            <line x1="6" x2="18" y1="6" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="modal-confirm-msg" style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.6;">
+          ¿Eliminar este registro? Esta acción es definitiva.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-confirm" data-autofocus>Cancelar</button>
+        <button type="button" id="btn-confirm-accept" class="btn btn-danger">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor Flotante de Notificaciones Toast -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Scripts Modulares del Frontend -->
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/sedes.js"></script>
+  <script src="js/gestion.js"></script>
+  <script src="js/modules/dashboard.js"></script>
+  <script src="js/modules/pacientes.js"></script>
+  <script src="js/modules/citas.js"></script>
+  <script src="js/modules/distribucion.js"></script>
+  <script src="js/modules/usuarios.js"></script>
+  <script src="js/modules/profesionales.js"></script>
+  <script src="js/modules/historial.js"></script>
+  <script src="js/modules/agenda.js"></script>
+  <script src="js/modules/reportes.js"></script>
+  <script src="js/modules/actividad.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

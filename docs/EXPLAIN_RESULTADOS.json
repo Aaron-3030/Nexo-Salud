@@ -1,0 +1,1242 @@
+{
+  "ambiente": {
+    "postgres": "18.6",
+    "shared_buffers": "128MB",
+    "work_mem": "4MB",
+    "block_size": "8192"
+  },
+  "muestras_por_caso": 7,
+  "calentamiento": 1,
+  "consultas": {
+    "busqueda": "SELECT id_paciente,nombres,apellidos FROM paciente_publico WHERE lower(nombres || ' ' || apellidos) LIKE lower($1) ESCAPE '!' ORDER BY id_paciente LIMIT 26",
+    "citas_sede": "SELECT id_cita,fecha_hora,estado FROM cita_ica WHERE id_medico=$1 AND fecha_hora >= $2::date ORDER BY fecha_hora DESC,id_cita DESC LIMIT 26",
+    "disponibilidad": "WITH posibles AS (\n    SELECT $1::date+make_interval(mins=>m) AS inicio FROM generate_series(480,1050,30) m\n    ) SELECT inicio FROM posibles p WHERE NOT EXISTS (\n      SELECT 1 FROM cita_ica c WHERE c.id_medico=1 AND c.estado<>'CANCELADA'\n      AND c.fecha_hora<p.inicio+interval '30 min' AND c.fecha_hora+interval '30 min'>p.inicio\n    ) ORDER BY inicio",
+    "reconstruccion": "SELECT id_paciente,nombres,dni FROM v_paciente WHERE id_paciente >= $1 ORDER BY id_paciente LIMIT 26",
+    "consolidacion": "SELECT id_cita,id_sede,fecha_hora FROM v_cita WHERE fecha_hora >= $1::date ORDER BY fecha_hora DESC,id_cita DESC LIMIT 26",
+    "historial": "SELECT id_atencion,fecha_hora FROM atencion_medica WHERE id_paciente=$1 ORDER BY fecha_hora DESC,id_atencion DESC LIMIT 26",
+    "reporte": "SELECT id_sede,count(*) FROM v_cita WHERE fecha_hora >= $1::date AND fecha_hora < $2::date GROUP BY id_sede",
+    "actividad": "SELECT id_evento,entidad FROM nexo_auditoria WHERE id_sede=$1 ORDER BY id_evento DESC LIMIT 50"
+  },
+  "indices_candidatos": [
+    "CREATE INDEX idx_nexo_busqueda_paciente ON paciente_publico USING gin (lower(nombres || ' ' || apellidos) gin_trgm_ops)",
+    "CREATE INDEX idx_nexo_cita_ica_agenda ON cita_ica(id_medico,fecha_hora DESC,id_cita DESC)",
+    "CREATE INDEX idx_nexo_cita_lima_agenda ON cita_lima(id_medico,fecha_hora DESC,id_cita DESC)",
+    "CREATE INDEX idx_nexo_cita_arequipa_agenda ON cita_arequipa(id_medico,fecha_hora DESC,id_cita DESC)"
+  ],
+  "resultados": [
+    {
+      "volumen": 1000,
+      "antes": {
+        "busqueda": {
+          "planificacion_ms": 0.146,
+          "ejecucion_ms": 0.362,
+          "filas_estimadas": 1,
+          "filas_reales": 1,
+          "bloques_hit": 10,
+          "bloques_read": 0,
+          "nodos": [
+            "Limit",
+            "Sort",
+            "Seq Scan"
+          ],
+          "indices": []
+        },
+        "citas_sede": {
+          "planificacion_ms": 0.177,
+          "ejecucion_ms": 0.064,
+          "filas_estimadas": 26,
+          "filas_reales": 26,
+          "bloques_hit": 3,
+          "bloques_read": 0,
+          "nodos": [
+            "Limit",
+            "Incremental Sort",
+            "Index Scan"
+          ],
+          "indices": [
+            "idx_cita_ica_fecha_hora"
+          ]
+        },
+        "disponibilidad": {
+          "planificacion_ms": 0.278,
+          "ejecucion_ms": 0.681,
+          "filas_estimadas": 18,
+          "filas_reales": 2,
+          "bloques_hit": 80,
+          "bloques_read": 0,
+          "nodos": [
+            "Sort",
+            "Nested Loop",
+            "Function Scan",
+            "Index Only Scan"
+          ],
+          "indices": [
+            "uq_cita_ica_medico_hora"
+          ]
+        },
+        "reconstruccion": {
+          "planificacion_ms": 0.267,
+          "ejecucion_ms": 0.061,
+          "filas_estimadas": 26,
+          "filas_reales": 26,
+          "bloques_hit": 6,
+          "bloques_read": 0,
+          "nodos": [
+            "Limit",
+            "Merge Join",
+            "Index Scan"
+          ],
+          "indices": [
+            "paciente_publico_pkey",
+            "paciente_sensible_pkey"
+          ]
+        },
+        "consolidacion": {
+          "planificacion_ms": 0.378,
+          "ejecucion_ms": 0.092,
+          "filas_estimadas": 26,
+          "filas_reales": 26,
+          "bloques_hit": 7,
+          "bloques_read": 0,
+          "nodos": [
+            "Limit",
+            "Incremental Sort",
+            "Merge Append",
+            "Index Scan"
+          ],
+          "indices": [
+            "idx_cita_ica_fecha_hora",
+            "idx_cita_lima_fecha_hora",
+            "idx_cita_arequipa_fecha_hora"
+          ]
+        },
+        "historial": {
+          "planificacion_ms": 0.122,
+          "ejecucion_ms": 0.048,
+          "filas_estimadas": 1,
+          "filas_reales": 1,
+          "bloques_hit": 3,
+          "bloques_read": 0,
+          "nodos": [
+            "Limit",
+            "Sort",
+            "Seq Scan"
+          ],
+          "indices": []
+        },
+        "reporte": {
+          "planificacion_ms": 0.389,
+          "ejecucion_ms": 0.218,
+          "filas_estimadas": 178,
+          "filas_reales": 3,
+          "bloques_hit": 10,
+          "bloques_read": 0,
+          "nodos": [
+            "Aggregate",
+            "Append",
+            "Seq Scan"
+          ],
+          "indices": []
+        },
+        "actividad": {
+          "planificacion_ms": 0.118,
+          "ejecucion_ms": 0.046,
+          "filas_estimadas": 50,
+          "filas_reales": 50,
+          "bloques_hit": 3,
+          "bloques_read": 0,
+          "nodos": [
+            "Limit",
+            "Index Scan"
+          ],
+          "indices": [
+            "nexo_auditoria_pkey"
+          ]
+        }
+      },
+      "despues": {
+        "busqueda": {
+          "planificacion_ms": 0.166,
+          "ejecucion_ms": 0.336,
+          "filas_estimadas": 1,
+          "filas_reales": 1,
+          "bloques_hit": 10,
+          "bloques_read": 0,
+          "nodos": [
+            "Limit",
+            "Sort",
+            "Seq Scan"
+          ],
+          "indices": []
+        },
+        "citas_sede": {
+          "planificacion_ms": 0.179,
+          "ejecucion_ms": 0.05,
+          "filas_estimadas": 26,
+          "filas_reales": 26,
+          "bloques_hit": 4,
+          "bloques_read": 0,
+          "nodos": [
+            "Limit",
+            "Index Scan"
+          ],
+          "indices": [
+            "idx_nexo_cita_ica_agenda"
+          ]
+        },
+        "disponibilidad": {
+          "planificacion_ms": 0.287,
+          "ejecucion_ms": 0.675,
+          "filas_estimadas": 18,
+          "filas_reales": 2,
+          "bloques_hit": 80,
+          "bloques_read": 0,
+          "nodos": [
+            "Sort",
+            "Nested Loop",
+            "Function Scan",
+            "Index Only Scan"
+          ],
+          "indices": [
+            "uq_cita_ica_medico_hora"
+          ]
+        },
+        "reconstruccion": {
+          "planificacion_ms": 0.343,
+          "ejecucion_ms": 0.081,
+          "filas_estimadas": 26,
+          "filas_reales": 26,
+          "bloques_hit": 6,
+          "bloques_read": 0,
+          "nodos": [
+            "Limit",
+            "Merge Join",
+            "Index Scan"
+          ],
+          "indices": [
+            "paciente_publico_pkey",
+            "paciente_sensible_pkey"
+          ]
+        },
+        "consolidacion": {
+          "planificacion_ms": 0.413,
+          "ejecucion_ms": 0.105,
+          "filas_estimadas": 26,
+          "filas_reales": 26,
+          "bloques_hit": 7,
+          "bloques_read": 0,
+          "nodos": [
+            "Limit",
+            "Incremental Sort",
+            "Merge Append",
+            "Index Scan"
+          ],
+          "indices": [
+            "idx_cita_ica_fecha_hora",
+            "idx_cita_lima_fecha_hora",
+            "idx_cita_arequipa_fecha_hora"
+          ]
+        },
+        "historial": {
+          "planificacion_ms": 0.141,
+          "ejecucion_ms": 0.057,
+          "filas_estimadas": 1,
+          "filas_reales": 1,
+          "bloques_hit": 3,
+          "bloques_read": 0,
+          "nodos": [
+            "Limit",
+            "Sort",
+            "Seq Scan"
+          ],
+          "indices": []
+        },
+        "reporte": {
+          "planificacion_ms": 0.433,
+          "ejecucion_ms": 0.222,
+          "filas_estimadas": 178,
+          "filas_reales": 3,
+          "bloques_hit": 10,
+          "bloques_read": 0,
+          "nodos": [
+            "Aggregate",
+            "Append",
+            "Seq Scan"
+          ],
+          "indices": []
+        },
+        "actividad": {
+          "planificacion_ms": 0.124,
+          "ejecucion_ms": 0.049,
+          "filas_estimadas": 50,
+          "filas_reales": 50,
+          "bloques_hit": 3,
+          "bloques_read": 0,
+          "nodos": [
+            "Limit",
+            "Index Scan"
+          ],
+          "indices": [
+            "nexo_auditoria_pkey"
+          ]
+        }
+      }
+    },
+    {
+      "volumen": 10000,
+      "antes": {
+        "busqueda": {
+          "planificacion_ms": 0.136,
+          "ejecucion_ms": 3.479,
+          "filas_estimadas": 1,
+          "filas_reales": 10,
+          "bloques_hit": 94,
+          "bloques_read": 0,
+          "nodos": [
+            "Limit",
+            "Sort",
+            "Seq Scan"
+          ],
+          "indices": []
+        },
+        "citas_sede": {
+          "planificacion_ms": 0.159,
+          "ejecucion_ms": 0.065,
+          "filas_estimadas": 26,
+          "filas_reales": 26,
+          "bloques_hit": 3,
+          "bloques_read": 0,
+          "nodos": [
+            "Limit",
+            "Incremental Sort",
+            "Index Scan"
+          ],
+          "indices": [
+            "idx_cita_ica_fecha_hora"
+          ]
+        },
+        "disponibilidad": {
+          "planificacion_ms": 0.268,
+          "ejecucion_ms": 0.672,
+          "filas_estimadas": 18,
+          "filas_reales": 2,
+          "bloques_hit": 80,
+          "bloques_read": 0,
+          "nodos": [
+            "Sort",
+            "Nested Loop",
+            "Function Scan",
+            "Index Only Scan"
+          ],
+          "indices": [
+            "uq_cita_ica_medico_hora"
+          ]
+        },
+        "reconstruccion": {
+          "planificacion_ms": 0.258,
+          "ejecucion_ms": 0.059,
+          "filas_estimadas": 26,
+          "filas_reales": 26,
+          "bloques_hit": 6,
+          "bloques_read": 0,
+          "nodos": [
+            "Limit",
+            "Merge Join",
+            "Index Scan"
+          ],
+          "indices": [
+            "paciente_publico_pkey",
+            "paciente_sensible_pkey"
+          ]
+        },
+        "consolidacion": {
+          "planificacion_ms": 0.4,
+          "ejecucion_ms": 0.106,
+          "filas_estimadas": 26,
+          "filas_reales": 26,
+          "bloques_hit": 9,
+          "bloques_read": 0,
+          "nodos": [
+            "Limit",
+            "Incremental Sort",
+            "Merge Append",
+            "Index Scan"
+          ],
+          "indices": [
+            "idx_cita_ica_fecha_hora",
+            "idx_cita_lima_fecha_hora",
+            "idx_cita_arequipa_fecha_hora"
+          ]
+        },
+        "historial": {
+          "planificacion_ms": 0.103,
+          "ejecucion_ms": 0.028,
+          "filas_estimadas": 1,
+          "filas_reales": 1,
+          "bloques_hit": 3,
+          "bloques_read": 0,
+          "nodos": [
+            "Limit",
+            "Index Only Scan"
+          ],
+          "indices": [
+            "idx_atencion_paciente_fecha"
+          ]
+        },
+        "reporte": {
+          "planificacion_ms": 0.476,
+          "ejecucion_ms": 0.235,
+          "filas_estimadas": 168,
+          "filas_reales": 3,
+          "bloques_hit": 12,
+          "bloques_read": 0,
+          "nodos": [
+            "Aggregate",
+            "Append",
+            "Index Scan"
+          ],
+          "indices": [
+            "idx_cita_ica_fecha_hora",
+            "idx_cita_lima_fecha_hora",
+            "idx_cita_arequipa_fecha_hora"
+          ]
+        },
+        "actividad": {
+          "planificacion_ms": 0.118,
+          "ejecucion_ms": 0.049,
+          "filas_estimadas": 50,
+          "filas_reales": 50,
+          "bloques_hit": 3,
+          "bloques_read": 0,
+          "nodos": [
+            "Limit",
+            "Index Scan"
+          ],
+          "indices": [
+            "nexo_auditoria_pkey"
+          ]
+        }
+      },
+      "despues": {
+        "busqueda": {
+          "planificacion_ms": 0.178,
+          "ejecucion_ms": 0.25,
+          "filas_estimadas": 1,
+          "filas_reales": 10,
+          "bloques_hit": 43,
+          "bloques_read": 0,
+          "nodos": [
+            "Limit",
+            "Sort",
+            "Bitmap Heap Scan",
+            "Bitmap Index Scan"
+          ],
+          "indices": [
+            "idx_nexo_busqueda_paciente"
+          ]
+        },
+        "citas_sede": {
+          "planificacion_ms": 0.185,
+          "ejecucion_ms": 0.051,
+          "filas_estimadas": 26,
+          "filas_reales": 26,
+          "bloques_hit": 3,
+          "bloques_read": 0,
+          "nodos": [
+            "Limit",
+            "Index Scan"
+          ],
+          "indices": [
+            "idx_nexo_cita_ica_agenda"
+          ]
+        },
+        "disponibilidad": {
+          "planificacion_ms": 0.302,
+          "ejecucion_ms": 0.698,
+          "filas_estimadas": 18,
+          "filas_reales": 2,
+          "bloques_hit": 80,
+          "bloques_read": 0,
+          "nodos": [
+            "Sort",
+            "Nested Loop",
+            "Function Scan",
+            "Index Only Scan"
+          ],
+          "indices": [
+            "uq_cita_ica_medico_hora"
+          ]
+        },
+        "reconstruccion": {
+          "planificacion_ms": 0.248,
+          "ejecucion_ms": 0.059,
+          "filas_estimadas": 26,
+          "filas_reales": 26,
+          "bloques_hit": 6,
+          "bloques_read": 0,
+          "nodos": [
+            "Limit",
+            "Merge Join",
+            "Index Scan"
+          ],
+          "indices": [
+            "paciente_publico_pkey",
+            "paciente_sensible_pkey"
+          ]
+        },
+        "consolidacion": {
+          "planificacion_ms": 0.348,
+          "ejecucion_ms": 0.081,
+          "filas_estimadas": 26,
+          "filas_reales": 26,
+          "bloques_hit": 9,
+          "bloques_read": 0,
+          "nodos": [
+            "Limit",
+            "Incremental Sort",
+            "Merge Append",
+            "Index Scan"
+          ],
+          "indices": [
+            "idx_cita_ica_fecha_hora",
+            "idx_cita_lima_fecha_hora",
+            "idx_cita_arequipa_fecha_hora"
+          ]
+        },
+        "historial": {
+          "planificacion_ms": 0.114,
+          "ejecucion_ms": 0.036,
+          "filas_estimadas": 1,
+          "filas_reales": 1,
+          "bloques_hit": 3,
+          "bloques_read": 0,
+          "nodos": [
+            "Limit",
+            "Index Only Scan"
+          ],
+          "indices": [
+            "idx_atencion_paciente_fecha"
+          ]
+        },
+        "reporte": {
+          "planificacion_ms": 0.414,
+          "ejecucion_ms": 0.217,
+          "filas_estimadas": 168,
+          "filas_reales": 3,
+          "bloques_hit": 12,
+          "bloques_read": 0,
+          "nodos": [
+            "Aggregate",
+            "Append",
+            "Index Scan"
+          ],
+          "indices": [
+            "idx_cita_ica_fecha_hora",
+            "idx_cita_lima_fecha_hora",
+            "idx_cita_arequipa_fecha_hora"
+          ]
+        },
+        "actividad": {
+          "planificacion_ms": 0.095,
+          "ejecucion_ms": 0.036,
+          "filas_estimadas": 50,
+          "filas_reales": 50,
+          "bloques_hit": 3,
+          "bloques_read": 0,
+          "nodos": [
+            "Limit",
+            "Index Scan"
+          ],
+          "indices": [
+            "nexo_auditoria_pkey"
+          ]
+        }
+      }
+    },
+    {
+      "volumen": 50000,
+      "antes": {
+        "busqueda": {
+          "planificacion_ms": 0.122,
+          "ejecucion_ms": 14.106,
+          "filas_estimadas": 5,
+          "filas_reales": 26,
+          "bloques_hit": 468,
+          "bloques_read": 0,
+          "nodos": [
+            "Limit",
+            "Sort",
+            "Seq Scan"
+          ],
+          "indices": []
+        },
+        "citas_sede": {
+          "planificacion_ms": 0.148,
+          "ejecucion_ms": 0.043,
+          "filas_estimadas": 26,
+          "filas_reales": 26,
+          "bloques_hit": 3,
+          "bloques_read": 0,
+          "nodos": [
+            "Limit",
+            "Incremental Sort",
+            "Index Scan"
+          ],
+          "indices": [
+            "idx_cita_ica_fecha_hora"
+          ]
+        },
+        "disponibilidad": {
+          "planificacion_ms": 0.24,
+          "ejecucion_ms": 0.42,
+          "filas_estimadas": 18,
+          "filas_reales": 2,
+          "bloques_hit": 41,
+          "bloques_read": 0,
+          "nodos": [
+            "Sort",
+            "Nested Loop",
+            "Function Scan",
+            "Index Only Scan"
+          ],
+          "indices": [
+            "uq_cita_ica_medico_hora"
+          ]
+        },
+        "reconstruccion": {
+          "planificacion_ms": 0.248,
+          "ejecucion_ms": 0.06,
+          "filas_estimadas": 26,
+          "filas_reales": 26,
+          "bloques_hit": 6,
+          "bloques_read": 0,
+          "nodos": [
+            "Limit",
+            "Merge Join",
+            "Index Scan"
+          ],
+          "indices": [
+            "paciente_publico_pkey",
+            "paciente_sensible_pkey"
+          ]
+        },
+        "consolidacion": {
+          "planificacion_ms": 0.362,
+          "ejecucion_ms": 0.075,
+          "filas_estimadas": 26,
+          "filas_reales": 26,
+          "bloques_hit": 9,
+          "bloques_read": 0,
+          "nodos": [
+            "Limit",
+            "Incremental Sort",
+            "Merge Append",
+            "Index Scan"
+          ],
+          "indices": [
+            "idx_cita_ica_fecha_hora",
+            "idx_cita_lima_fecha_hora",
+            "idx_cita_arequipa_fecha_hora"
+          ]
+        },
+        "historial": {
+          "planificacion_ms": 0.094,
+          "ejecucion_ms": 0.026,
+          "filas_estimadas": 1,
+          "filas_reales": 1,
+          "bloques_hit": 3,
+          "bloques_read": 0,
+          "nodos": [
+            "Limit",
+            "Index Only Scan"
+          ],
+          "indices": [
+            "idx_atencion_paciente_fecha"
+          ]
+        },
+        "reporte": {
+          "planificacion_ms": 0.379,
+          "ejecucion_ms": 0.165,
+          "filas_estimadas": 137,
+          "filas_reales": 3,
+          "bloques_hit": 12,
+          "bloques_read": 0,
+          "nodos": [
+            "Aggregate",
+            "Append",
+            "Index Scan"
+          ],
+          "indices": [
+            "idx_cita_ica_fecha_hora",
+            "idx_cita_lima_fecha_hora",
+            "idx_cita_arequipa_fecha_hora"
+          ]
+        },
+        "actividad": {
+          "planificacion_ms": 0.107,
+          "ejecucion_ms": 0.04,
+          "filas_estimadas": 50,
+          "filas_reales": 50,
+          "bloques_hit": 4,
+          "bloques_read": 0,
+          "nodos": [
+            "Limit",
+            "Index Scan"
+          ],
+          "indices": [
+            "nexo_auditoria_pkey"
+          ]
+        }
+      },
+      "despues": {
+        "busqueda": {
+          "planificacion_ms": 0.187,
+          "ejecucion_ms": 0.762,
+          "filas_estimadas": 5,
+          "filas_reales": 26,
+          "bloques_hit": 103,
+          "bloques_read": 0,
+          "nodos": [
+            "Limit",
+            "Sort",
+            "Bitmap Heap Scan",
+            "Bitmap Index Scan"
+          ],
+          "indices": [
+            "idx_nexo_busqueda_paciente"
+          ]
+        },
+        "citas_sede": {
+          "planificacion_ms": 0.215,
+          "ejecucion_ms": 0.043,
+          "filas_estimadas": 26,
+          "filas_reales": 26,
+          "bloques_hit": 3,
+          "bloques_read": 0,
+          "nodos": [
+            "Limit",
+            "Index Scan"
+          ],
+          "indices": [
+            "idx_nexo_cita_ica_agenda"
+          ]
+        },
+        "disponibilidad": {
+          "planificacion_ms": 0.285,
+          "ejecucion_ms": 0.477,
+          "filas_estimadas": 18,
+          "filas_reales": 2,
+          "bloques_hit": 41,
+          "bloques_read": 0,
+          "nodos": [
+            "Sort",
+            "Nested Loop",
+            "Function Scan",
+            "Index Only Scan"
+          ],
+          "indices": [
+            "uq_cita_ica_medico_hora"
+          ]
+        },
+        "reconstruccion": {
+          "planificacion_ms": 0.276,
+          "ejecucion_ms": 0.068,
+          "filas_estimadas": 26,
+          "filas_reales": 26,
+          "bloques_hit": 6,
+          "bloques_read": 0,
+          "nodos": [
+            "Limit",
+            "Merge Join",
+            "Index Scan"
+          ],
+          "indices": [
+            "paciente_publico_pkey",
+            "paciente_sensible_pkey"
+          ]
+        },
+        "consolidacion": {
+          "planificacion_ms": 0.499,
+          "ejecucion_ms": 0.11,
+          "filas_estimadas": 26,
+          "filas_reales": 26,
+          "bloques_hit": 9,
+          "bloques_read": 0,
+          "nodos": [
+            "Limit",
+            "Incremental Sort",
+            "Merge Append",
+            "Index Scan"
+          ],
+          "indices": [
+            "idx_cita_ica_fecha_hora",
+            "idx_cita_lima_fecha_hora",
+            "idx_cita_arequipa_fecha_hora"
+          ]
+        },
+        "historial": {
+          "planificacion_ms": 0.102,
+          "ejecucion_ms": 0.031,
+          "filas_estimadas": 1,
+          "filas_reales": 1,
+          "bloques_hit": 3,
+          "bloques_read": 0,
+          "nodos": [
+            "Limit",
+            "Index Only Scan"
+          ],
+          "indices": [
+            "idx_atencion_paciente_fecha"
+          ]
+        },
+        "reporte": {
+          "planificacion_ms": 0.442,
+          "ejecucion_ms": 0.178,
+          "filas_estimadas": 137,
+          "filas_reales": 3,
+          "bloques_hit": 12,
+          "bloques_read": 0,
+          "nodos": [
+            "Aggregate",
+            "Append",
+            "Index Scan"
+          ],
+          "indices": [
+            "idx_cita_ica_fecha_hora",
+            "idx_cita_lima_fecha_hora",
+            "idx_cita_arequipa_fecha_hora"
+          ]
+        },
+        "actividad": {
+          "planificacion_ms": 0.152,
+          "ejecucion_ms": 0.052,
+          "filas_estimadas": 50,
+          "filas_reales": 50,
+          "bloques_hit": 4,
+          "bloques_read": 0,
+          "nodos": [
+            "Limit",
+            "Index Scan"
+          ],
+          "indices": [
+            "nexo_auditoria_pkey"
+          ]
+        }
+      }
+    }
+  ],
+  "consolidacion_final": {
+    "ambiente": {
+      "postgres": "18.6",
+      "shared_buffers": "128MB",
+      "work_mem": "4MB",
+      "block_size": "8192"
+    },
+    "muestras_por_caso": 7,
+    "calentamiento": 1,
+    "consulta_proxima": "\n    SELECT c.id_cita,c.fecha_hora,p.nombres||' '||p.apellidos AS paciente\n    FROM (\n      SELECT id_cita,id_paciente,fecha_hora FROM v_cita\n      WHERE id_sede=$1 AND ($2::int IS NULL OR id_medico=$2)\n        AND estado='PROGRAMADA' AND fecha_hora>=CURRENT_TIMESTAMP AT TIME ZONE 'America/Lima'\n      ORDER BY fecha_hora,id_cita LIMIT 1\n    ) c JOIN paciente_publico p USING(id_paciente)\n  ",
+    "reporte_actual": "\n    WITH agenda_base AS (\n      SELECT c.id_medico,c.id_sede,c.fecha_hora,c.estado,coalesce(e.nombre,'Sin dato histórico') AS especialidad,\n        m.nombres||' '||m.apellidos AS medico,s.nombre AS sede\n      FROM v_cita c JOIN medico m USING(id_medico)\n      \n      LEFT JOIN especialidad e ON e.id_especialidad=m.id_especialidad JOIN sede s ON s.id_sede=c.id_sede\n      WHERE c.fecha_hora >= $1::date AND c.fecha_hora < $2::date+1\n        AND ($3::smallint IS NULL OR c.id_sede=$3)\n        AND ($4::int IS NULL OR e.id_especialidad=$4) AND ($5::int IS NULL OR c.id_medico=$5)\n    ),\n    agenda AS (SELECT * FROM agenda_base WHERE ($6::text IS NULL OR estado=$6)),\n    por_sede AS (\n      SELECT sede AS nombre,count(*)::int AS citas,count(*) FILTER(WHERE estado='ATENDIDA')::int AS atendidas,\n        count(*) FILTER(WHERE estado='CANCELADA')::int AS canceladas FROM agenda GROUP BY id_sede,sede\n    ),\n    por_medico AS (\n      SELECT medico AS nombre,count(*)::int AS citas,count(*) FILTER(WHERE estado='ATENDIDA')::int AS atendidas,\n        count(*) FILTER(WHERE estado='CANCELADA')::int AS canceladas FROM agenda GROUP BY id_medico,medico\n    ),\n    por_especialidad AS (\n      SELECT especialidad AS nombre,count(*)::int AS citas,count(*) FILTER(WHERE estado='ATENDIDA')::int AS atendidas,\n        count(*) FILTER(WHERE estado='CANCELADA')::int AS canceladas FROM agenda GROUP BY especialidad\n    ),\n    por_periodo AS (\n      SELECT to_char(date_trunc('month',fecha_hora),'YYYY-MM') AS nombre,count(*)::int AS citas,\n        count(*) FILTER(WHERE estado='ATENDIDA')::int AS atendidas,count(*) FILTER(WHERE estado='CANCELADA')::int AS canceladas\n      FROM agenda GROUP BY 1\n    ),\n    altas AS (\n      SELECT s.nombre,count(*) FILTER (WHERE p.creado_en >= ($1::date::timestamp AT TIME ZONE 'America/Lima')\n        AND p.creado_en < (($2::date+1)::timestamp AT TIME ZONE 'America/Lima'))::int AS registrados,\n        count(*) FILTER (WHERE p.creado_en IS NULL)::int AS sin_fecha\n      FROM paciente_publico p JOIN sede s ON s.id_sede=p.id_sede_registro\n      WHERE ($3::smallint IS NULL OR p.id_sede_registro=$3) GROUP BY s.id_sede\n    ),\n    actividad AS (\n      SELECT entidad,operacion,count(*)::int AS eventos FROM nexo_auditoria\n      WHERE fecha>=($1::date::timestamp AT TIME ZONE 'America/Lima') AND fecha<(($2::date+1)::timestamp AT TIME ZONE 'America/Lima')\n        AND ($3::smallint IS NULL OR id_sede=$3)\n      GROUP BY entidad,operacion\n    )\n    SELECT row_to_json(t) AS indicadores,\n      coalesce((SELECT json_agg(r ORDER BY r.nombre) FROM por_sede r),'[]') AS por_sede,\n      coalesce((SELECT json_agg(r ORDER BY r.citas DESC,r.nombre) FROM por_medico r),'[]') AS por_medico,\n      coalesce((SELECT json_agg(r ORDER BY r.citas DESC,r.nombre) FROM por_especialidad r),'[]') AS por_especialidad,\n      coalesce((SELECT json_agg(r ORDER BY r.nombre) FROM por_periodo r),'[]') AS por_periodo,\n      coalesce((SELECT json_agg(r ORDER BY r.nombre) FROM altas r),'[]') AS pacientes,\n      coalesce((SELECT json_agg(r ORDER BY r.entidad,r.operacion) FROM actividad r),'[]') AS actividad\n    FROM (SELECT count(*)::int AS citas,count(*) FILTER(WHERE estado='PROGRAMADA')::int AS programadas,\n      count(*) FILTER(WHERE estado='ATENDIDA')::int AS atendidas,count(*) FILTER(WHERE estado='CANCELADA')::int AS canceladas,\n      (SELECT coalesce(round(100.0*count(*) FILTER(WHERE estado='CANCELADA')/nullif(count(*),0),1),0) FROM agenda_base) AS tasa_cancelacion,\n      (SELECT count(*)::int FROM agenda_base) AS base_cancelacion,\n      (SELECT count(*)::int FROM medico m JOIN especialidad e USING(id_especialidad) WHERE m.activo AND e.activa\n       AND ($3::smallint IS NULL OR m.id_sede=$3) AND ($4::int IS NULL OR m.id_especialidad=$4)\n       AND ($5::int IS NULL OR m.id_medico=$5)) AS medicos_activos,\n      (SELECT count(*)::int FROM paciente_publico WHERE ($3::smallint IS NULL OR id_sede_registro=$3)) AS pacientes_totales\n      FROM agenda) t\n  ",
+    "reporte_historico": "\n    WITH agenda_base AS (\n      SELECT c.id_medico,c.id_sede,c.fecha_hora,c.estado,coalesce(e.nombre,'Sin dato histórico') AS especialidad,\n        m.nombres||' '||m.apellidos AS medico,s.nombre AS sede\n      FROM v_cita c JOIN medico m USING(id_medico)\n      LEFT JOIN atencion_medica a ON c.estado='ATENDIDA' AND a.id_cita=c.id_cita AND a.id_sede=c.id_sede\n      LEFT JOIN especialidad e ON e.id_especialidad=CASE WHEN c.estado='ATENDIDA' THEN a.id_especialidad_atencion ELSE c.id_especialidad_programada END JOIN sede s ON s.id_sede=c.id_sede\n      WHERE c.fecha_hora >= $1::date AND c.fecha_hora < $2::date+1\n        AND ($3::smallint IS NULL OR c.id_sede=$3)\n        AND ($4::int IS NULL OR e.id_especialidad=$4) AND ($5::int IS NULL OR c.id_medico=$5)\n    ),\n    agenda AS (SELECT * FROM agenda_base WHERE ($6::text IS NULL OR estado=$6)),\n    por_sede AS (\n      SELECT sede AS nombre,count(*)::int AS citas,count(*) FILTER(WHERE estado='ATENDIDA')::int AS atendidas,\n        count(*) FILTER(WHERE estado='CANCELADA')::int AS canceladas FROM agenda GROUP BY id_sede,sede\n    ),\n    por_medico AS (\n      SELECT medico AS nombre,count(*)::int AS citas,count(*) FILTER(WHERE estado='ATENDIDA')::int AS atendidas,\n        count(*) FILTER(WHERE estado='CANCELADA')::int AS canceladas FROM agenda GROUP BY id_medico,medico\n    ),\n    por_especialidad AS (\n      SELECT especialidad AS nombre,count(*)::int AS citas,count(*) FILTER(WHERE estado='ATENDIDA')::int AS atendidas,\n        count(*) FILTER(WHERE estado='CANCELADA')::int AS canceladas FROM agenda GROUP BY especialidad\n    ),\n    por_periodo AS (\n      SELECT to_char(date_trunc('month',fecha_hora),'YYYY-MM') AS nombre,count(*)::int AS citas,\n        count(*) FILTER(WHERE estado='ATENDIDA')::int AS atendidas,count(*) FILTER(WHERE estado='CANCELADA')::int AS canceladas\n      FROM agenda GROUP BY 1\n    ),\n    altas AS (\n      SELECT s.nombre,count(*) FILTER (WHERE p.creado_en >= ($1::date::timestamp AT TIME ZONE 'America/Lima')\n        AND p.creado_en < (($2::date+1)::timestamp AT TIME ZONE 'America/Lima'))::int AS registrados,\n        count(*) FILTER (WHERE p.creado_en IS NULL)::int AS sin_fecha\n      FROM paciente_publico p JOIN sede s ON s.id_sede=p.id_sede_registro\n      WHERE ($3::smallint IS NULL OR p.id_sede_registro=$3) GROUP BY s.id_sede\n    ),\n    actividad AS (\n      SELECT entidad,operacion,count(*)::int AS eventos FROM nexo_auditoria\n      WHERE fecha>=($1::date::timestamp AT TIME ZONE 'America/Lima') AND fecha<(($2::date+1)::timestamp AT TIME ZONE 'America/Lima')\n        AND ($3::smallint IS NULL OR id_sede=$3)\n      GROUP BY entidad,operacion\n    )\n    SELECT row_to_json(t) AS indicadores,\n      coalesce((SELECT json_agg(r ORDER BY r.nombre) FROM por_sede r),'[]') AS por_sede,\n      coalesce((SELECT json_agg(r ORDER BY r.citas DESC,r.nombre) FROM por_medico r),'[]') AS por_medico,\n      coalesce((SELECT json_agg(r ORDER BY r.citas DESC,r.nombre) FROM por_especialidad r),'[]') AS por_especialidad,\n      coalesce((SELECT json_agg(r ORDER BY r.nombre) FROM por_periodo r),'[]') AS por_periodo,\n      coalesce((SELECT json_agg(r ORDER BY r.nombre) FROM altas r),'[]') AS pacientes,\n      coalesce((SELECT json_agg(r ORDER BY r.entidad,r.operacion) FROM actividad r),'[]') AS actividad\n    FROM (SELECT count(*)::int AS citas,count(*) FILTER(WHERE estado='PROGRAMADA')::int AS programadas,\n      count(*) FILTER(WHERE estado='ATENDIDA')::int AS atendidas,count(*) FILTER(WHERE estado='CANCELADA')::int AS canceladas,\n      (SELECT coalesce(round(100.0*count(*) FILTER(WHERE estado='CANCELADA')/nullif(count(*),0),1),0) FROM agenda_base) AS tasa_cancelacion,\n      (SELECT count(*)::int FROM agenda_base) AS base_cancelacion,\n      (SELECT count(*)::int FROM medico m JOIN especialidad e USING(id_especialidad) WHERE m.activo AND e.activa\n       AND ($3::smallint IS NULL OR m.id_sede=$3) AND ($4::int IS NULL OR m.id_especialidad=$4)\n       AND ($5::int IS NULL OR m.id_medico=$5)) AS medicos_activos,\n      (SELECT count(*)::int FROM paciente_publico WHERE ($3::smallint IS NULL OR id_sede_registro=$3)) AS pacientes_totales\n      FROM agenda) t\n  ",
+    "notas": "PostgreSQL local, datos sintéticos, una cita pendiente por sede y los índices auxiliares de 06. El filtro del reporte usa el mismo periodo en ambos criterios.",
+    "indices_candidatos": [
+      "CREATE INDEX idx_medicion_cita_ica_proxima ON cita_ica(fecha_hora,id_cita) WHERE estado='PROGRAMADA'",
+      "CREATE INDEX idx_medicion_cita_lima_proxima ON cita_lima(fecha_hora,id_cita) WHERE estado='PROGRAMADA'",
+      "CREATE INDEX idx_medicion_cita_arequipa_proxima ON cita_arequipa(fecha_hora,id_cita) WHERE estado='PROGRAMADA'"
+    ],
+    "resultados": [
+      {
+        "volumen": 1000,
+        "reporte_actual": {
+          "planificacion_ms": 1.495,
+          "ejecucion_ms": 4.704,
+          "filas_estimadas": 1,
+          "filas_reales": 1,
+          "bloques_hit": 1478,
+          "bloques_read": 0,
+          "nodos": [
+            "Subquery Scan",
+            "Nested Loop",
+            "Hash Join",
+            "Append",
+            "Seq Scan",
+            "Hash",
+            "Index Scan",
+            "CTE Scan",
+            "Aggregate",
+            "Sort"
+          ],
+          "indices": [
+            "uq_medico_sede",
+            "idx_auditoria_fecha"
+          ]
+        },
+        "reporte_historico": {
+          "planificacion_ms": 1.546,
+          "ejecucion_ms": 4.011,
+          "filas_estimadas": 1,
+          "filas_reales": 1,
+          "bloques_hit": 1670,
+          "bloques_read": 0,
+          "nodos": [
+            "Subquery Scan",
+            "Nested Loop",
+            "Hash Join",
+            "Append",
+            "Seq Scan",
+            "Hash",
+            "Index Scan",
+            "CTE Scan",
+            "Aggregate",
+            "Sort"
+          ],
+          "indices": [
+            "uq_medico_sede",
+            "atencion_medica_id_sede_id_cita_key",
+            "especialidad_pkey",
+            "idx_auditoria_fecha"
+          ]
+        },
+        "base": {
+          "recepcion": {
+            "planificacion_ms": 0.605,
+            "ejecucion_ms": 0.161,
+            "filas_estimadas": 1,
+            "filas_reales": 1,
+            "bloques_hit": 9,
+            "bloques_read": 0,
+            "nodos": [
+              "Nested Loop",
+              "Limit",
+              "Incremental Sort",
+              "Index Scan"
+            ],
+            "indices": [
+              "idx_cita_ica_fecha_hora",
+              "paciente_publico_pkey"
+            ]
+          },
+          "medicina": {
+            "planificacion_ms": 0.559,
+            "ejecucion_ms": 0.137,
+            "filas_estimadas": 1,
+            "filas_reales": 1,
+            "bloques_hit": 9,
+            "bloques_read": 0,
+            "nodos": [
+              "Nested Loop",
+              "Limit",
+              "Incremental Sort",
+              "Index Scan"
+            ],
+            "indices": [
+              "idx_cita_ica_fecha_hora",
+              "paciente_publico_pkey"
+            ]
+          }
+        },
+        "con_indice": {
+          "recepcion": {
+            "planificacion_ms": 0.483,
+            "ejecucion_ms": 0.048,
+            "filas_estimadas": 1,
+            "filas_reales": 1,
+            "bloques_hit": 5,
+            "bloques_read": 0,
+            "nodos": [
+              "Nested Loop",
+              "Limit",
+              "Index Scan"
+            ],
+            "indices": [
+              "idx_medicion_cita_ica_proxima",
+              "paciente_publico_pkey"
+            ]
+          },
+          "medicina": {
+            "planificacion_ms": 0.458,
+            "ejecucion_ms": 0.047,
+            "filas_estimadas": 1,
+            "filas_reales": 1,
+            "bloques_hit": 5,
+            "bloques_read": 0,
+            "nodos": [
+              "Nested Loop",
+              "Limit",
+              "Index Scan"
+            ],
+            "indices": [
+              "idx_medicion_cita_ica_proxima",
+              "paciente_publico_pkey"
+            ]
+          }
+        }
+      },
+      {
+        "volumen": 10000,
+        "reporte_actual": {
+          "planificacion_ms": 1.443,
+          "ejecucion_ms": 8.497,
+          "filas_estimadas": 1,
+          "filas_reales": 1,
+          "bloques_hit": 1649,
+          "bloques_read": 0,
+          "nodos": [
+            "Subquery Scan",
+            "Nested Loop",
+            "Hash Join",
+            "Append",
+            "Index Scan",
+            "Hash",
+            "Seq Scan",
+            "CTE Scan",
+            "Aggregate",
+            "Sort"
+          ],
+          "indices": [
+            "idx_cita_ica_fecha_hora",
+            "idx_cita_lima_fecha_hora",
+            "idx_cita_arequipa_fecha_hora",
+            "uq_medico_sede",
+            "idx_auditoria_fecha"
+          ]
+        },
+        "reporte_historico": {
+          "planificacion_ms": 1.626,
+          "ejecucion_ms": 8.068,
+          "filas_estimadas": 1,
+          "filas_reales": 1,
+          "bloques_hit": 2321,
+          "bloques_read": 0,
+          "nodos": [
+            "Subquery Scan",
+            "Nested Loop",
+            "Hash Join",
+            "Append",
+            "Index Scan",
+            "Hash",
+            "Seq Scan",
+            "CTE Scan",
+            "Aggregate",
+            "Sort"
+          ],
+          "indices": [
+            "idx_cita_ica_fecha_hora",
+            "idx_cita_lima_fecha_hora",
+            "idx_cita_arequipa_fecha_hora",
+            "uq_medico_sede",
+            "atencion_medica_id_sede_id_cita_key",
+            "especialidad_pkey",
+            "idx_auditoria_fecha"
+          ]
+        },
+        "base": {
+          "recepcion": {
+            "planificacion_ms": 0.488,
+            "ejecucion_ms": 0.051,
+            "filas_estimadas": 1,
+            "filas_reales": 1,
+            "bloques_hit": 6,
+            "bloques_read": 0,
+            "nodos": [
+              "Nested Loop",
+              "Limit",
+              "Sort",
+              "Index Scan"
+            ],
+            "indices": [
+              "idx_cita_ica_estado",
+              "paciente_publico_pkey"
+            ]
+          },
+          "medicina": {
+            "planificacion_ms": 0.464,
+            "ejecucion_ms": 0.047,
+            "filas_estimadas": 1,
+            "filas_reales": 1,
+            "bloques_hit": 6,
+            "bloques_read": 0,
+            "nodos": [
+              "Nested Loop",
+              "Limit",
+              "Sort",
+              "Index Scan"
+            ],
+            "indices": [
+              "idx_cita_ica_estado",
+              "paciente_publico_pkey"
+            ]
+          }
+        },
+        "con_indice": {
+          "recepcion": {
+            "planificacion_ms": 0.554,
+            "ejecucion_ms": 0.038,
+            "filas_estimadas": 1,
+            "filas_reales": 1,
+            "bloques_hit": 5,
+            "bloques_read": 0,
+            "nodos": [
+              "Nested Loop",
+              "Limit",
+              "Index Scan"
+            ],
+            "indices": [
+              "idx_medicion_cita_ica_proxima",
+              "paciente_publico_pkey"
+            ]
+          },
+          "medicina": {
+            "planificacion_ms": 0.545,
+            "ejecucion_ms": 0.038,
+            "filas_estimadas": 1,
+            "filas_reales": 1,
+            "bloques_hit": 5,
+            "bloques_read": 0,
+            "nodos": [
+              "Nested Loop",
+              "Limit",
+              "Index Scan"
+            ],
+            "indices": [
+              "idx_medicion_cita_ica_proxima",
+              "paciente_publico_pkey"
+            ]
+          }
+        }
+      },
+      {
+        "volumen": 50000,
+        "reporte_actual": {
+          "planificacion_ms": 1.523,
+          "ejecucion_ms": 28.207,
+          "filas_estimadas": 1,
+          "filas_reales": 1,
+          "bloques_hit": 2398,
+          "bloques_read": 0,
+          "nodos": [
+            "Subquery Scan",
+            "Nested Loop",
+            "Hash Join",
+            "Append",
+            "Index Scan",
+            "Hash",
+            "Seq Scan",
+            "CTE Scan",
+            "Aggregate",
+            "Sort"
+          ],
+          "indices": [
+            "idx_cita_ica_fecha_hora",
+            "idx_cita_lima_fecha_hora",
+            "idx_cita_arequipa_fecha_hora",
+            "uq_medico_sede",
+            "idx_auditoria_fecha"
+          ]
+        },
+        "reporte_historico": {
+          "planificacion_ms": 1.726,
+          "ejecucion_ms": 27.239,
+          "filas_estimadas": 1,
+          "filas_reales": 1,
+          "bloques_hit": 3070,
+          "bloques_read": 0,
+          "nodos": [
+            "Subquery Scan",
+            "Nested Loop",
+            "Hash Join",
+            "Append",
+            "Index Scan",
+            "Hash",
+            "Seq Scan",
+            "CTE Scan",
+            "Aggregate",
+            "Sort"
+          ],
+          "indices": [
+            "idx_cita_ica_fecha_hora",
+            "idx_cita_lima_fecha_hora",
+            "idx_cita_arequipa_fecha_hora",
+            "uq_medico_sede",
+            "atencion_medica_id_sede_id_cita_key",
+            "especialidad_pkey",
+            "idx_auditoria_fecha"
+          ]
+        },
+        "base": {
+          "recepcion": {
+            "planificacion_ms": 0.505,
+            "ejecucion_ms": 0.052,
+            "filas_estimadas": 1,
+            "filas_reales": 1,
+            "bloques_hit": 6,
+            "bloques_read": 0,
+            "nodos": [
+              "Nested Loop",
+              "Limit",
+              "Sort",
+              "Index Scan"
+            ],
+            "indices": [
+              "idx_cita_ica_estado",
+              "paciente_publico_pkey"
+            ]
+          },
+          "medicina": {
+            "planificacion_ms": 0.671,
+            "ejecucion_ms": 0.067,
+            "filas_estimadas": 1,
+            "filas_reales": 1,
+            "bloques_hit": 6,
+            "bloques_read": 0,
+            "nodos": [
+              "Nested Loop",
+              "Limit",
+              "Sort",
+              "Index Scan"
+            ],
+            "indices": [
+              "idx_cita_ica_estado",
+              "paciente_publico_pkey"
+            ]
+          }
+        },
+        "con_indice": {
+          "recepcion": {
+            "planificacion_ms": 0.584,
+            "ejecucion_ms": 0.05,
+            "filas_estimadas": 1,
+            "filas_reales": 1,
+            "bloques_hit": 5,
+            "bloques_read": 0,
+            "nodos": [
+              "Nested Loop",
+              "Limit",
+              "Index Scan"
+            ],
+            "indices": [
+              "idx_medicion_cita_ica_proxima",
+              "paciente_publico_pkey"
+            ]
+          },
+          "medicina": {
+            "planificacion_ms": 0.532,
+            "ejecucion_ms": 0.039,
+            "filas_estimadas": 1,
+            "filas_reales": 1,
+            "bloques_hit": 5,
+            "bloques_read": 0,
+            "nodos": [
+              "Nested Loop",
+              "Limit",
+              "Index Scan"
+            ],
+            "indices": [
+              "idx_medicion_cita_ica_proxima",
+              "paciente_publico_pkey"
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

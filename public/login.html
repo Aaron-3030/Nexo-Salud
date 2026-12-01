@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Iniciar sesión · Nexo Salud</title>
+  <meta name="color-scheme" content="light dark">
+  <script src="/js/tema.js"></script>
+  <link rel="icon" type="image/svg+xml" href="/css/nexo-marca.svg">
+  <link rel="stylesheet" href="/css/reset.css">
+  <link rel="stylesheet" href="/css/variables.css">
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap">
+  <script src="/js/api.js" defer></script>
+  <script src="/js/acceso.js" defer></script>
+</head>
+<body class="pagina-acceso">
+  <main class="acceso-marco">
+    <div class="acceso-imagen">
+      <div class="acceso-mensaje">
+        <p>Pacientes, citas y sedes en un solo lugar.</p>
+        <span>Ica, Lima y Arequipa</span>
+      </div>
+    </div>
+    <div class="panel-acceso">
+      <header class="acceso-cabecera">
+        <div class="acceso-marca">
+          <img class="marca-icono" src="/css/nexo-marca.svg" width="44" height="44" alt="">
+          <div><strong>Nexo Salud</strong><span>Gestión clínica</span></div>
+        </div>
+        <button class="tema-control" type="button" role="switch" aria-checked="false" data-tema-control>Modo oscuro</button>
+      </header>
+      <div class="acceso-contenido">
+        <h1>Iniciar sesión</h1>
+        <p class="acceso-ayuda">Usa la cuenta que te asignó tu equipo.</p>
+        <form id="form-acceso" method="post">
+          <div class="form-group">
+            <label for="acceso-usuario">Usuario</label>
+            <input class="form-control" id="acceso-usuario" name="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="32" required>
+          </div>
+          <div class="form-group">
+            <label for="acceso-clave">Contraseña</label>
+            <div class="acceso-clave">
+              <input class="form-control" id="acceso-clave" name="clave" type="password" autocomplete="current-password" maxlength="1024" required>
+              <button class="btn btn-secondary btn-sm" id="btn-ver-clave" type="button" aria-controls="acceso-clave">Mostrar</button>
+            </div>
+          </div>
+          <p id="error-acceso" class="error-acceso" role="alert"></p>
+          <button class="btn btn-primary" id="btn-iniciar-sesion" type="submit">Entrar a Nexo Salud</button>
+        </form>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

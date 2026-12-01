@@ -1,0 +1,24 @@
+{
+  "name": "bd-clinica-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Nexo Salud, gestión clínica multisede y proyecto de Base de Datos II con PostgreSQL",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "test": "node tests/ejecutar.js unit api frontend",
+    "test:sql": "node tests/ejecutar.js sql",
+    "test:postgres": "node tests/ejecutar.js postgres",
+    "test:e2e": "node tests/ejecutar.js postgres e2e",
+    "test:todo": "node tests/ejecutar.js unit api frontend sql",
+    "test:entrega": "node tests/ejecutar.js unit api frontend sql postgres e2e"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "pg": "^8.13.0"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
