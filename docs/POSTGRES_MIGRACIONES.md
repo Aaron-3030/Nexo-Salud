@@ -73,10 +73,31 @@ La demostración de curso también puede usar `sql/datos/horarios_demo.sql` al s
 
 ## Respaldo y recuperación
 
-- Genere un respaldo con `pg_dump -Fc -f nexo-pre-migracion.dump` apuntando al destino correcto. Guárdelo en almacenamiento privado fuera del repositorio y de los paquetes del trabajo.
-- Verifique el contenido con `pg_restore --list nexo-pre-migracion.dump`. Pruebe una restauración hacia una base vacía aparte, con `pg_restore --exit-on-error --dbname=nexo_recuperacion nexo-pre-migracion.dump`.
-- Si una migración falla, su transacción se revierte. Revise el error antes de aplicar el siguiente archivo. Para volver a una versión anterior tras varias migraciones confirmadas, restaure en una base aparte, valide los datos y cambie la conexión de la aplicación de forma coordinada. Conserve una copia del estado posterior si ya hubo escrituras.
-- Los scripts de demostración `01`, `02`, `03` y `05` se mantienen separados de la ruta de actualización ordinaria. El entorno principal de Neon requiere autorización expresa antes de aplicar cambios.
+### Generar y verificar una copia
+
+1. Instale `pg_dump` y `pg_restore` de una versión compatible con el servidor. Configure `PGHOST`, `PGPORT`, `PGDATABASE` y `PGUSER` para el origen, con un rol autorizado a leer la base completa. Para Neon, use el endpoint directo, `PGSSLMODE=verify-full` y una raíz de confianza configurada. Entregue la contraseña mediante el archivo privado de libpq (`PGPASSFILE`) o el gestor de secretos del entorno.
+2. Elija una carpeta existente, cifrada y restringida al personal responsable, fuera del repositorio y de carpetas compartidas sin control. El archivo comprimido de PostgreSQL contiene fichas, atenciones y datos de acceso de la aplicación. Requiere protección durante el almacenamiento y la transferencia.
+3. En PowerShell, ejecute el comando con la carpeta privada elegida. Si las utilidades no están en `PATH`, indique su carpeta `bin` con `-Herramientas`.
+
+```powershell
+./scripts/respaldar-postgres.ps1 -Destino 'E:\Respaldos privados de Nexo Salud'
+```
+
+El script genera un volcado consistente, lee su catálogo y comprueba que todo el archivo se pueda decodificar. Publica el archivo `.dump` únicamente después de esas verificaciones y devuelve tamaño y SHA-256. Registre la fecha y la huella en el control de respaldos. Mantenga una segunda copia cifrada fuera del equipo y defina la frecuencia según cuántos cambios puede asumir perder la clínica. Incluya copias antes de migraciones y ensayos periódicos de recuperación.
+
+### Ensayar una restauración
+
+1. Verifique que la huella de la copia coincida con la registrada mediante `Get-FileHash -Algorithm SHA256`. Configure las variables `PG*` para un servidor aislado de recuperación. Compruebe el destino antes de ejecutar ambos comandos. `createdb` debe terminar correctamente antes de lanzar `pg_restore`.
+
+```powershell
+createdb -w nexo_recuperacion
+pg_restore --exit-on-error --single-transaction --no-owner --no-privileges --dbname nexo_recuperacion 'E:\Respaldos privados de Nexo Salud\archivo-verificado.dump'
+```
+
+2. Compare conteos de fichas, citas, atenciones y migraciones con el control de la copia. Para validar acceso en una recuperación real, aprovisione por separado los roles PostgreSQL y aplique `sql/seguridad/permisos_runtime.sql` antes de conectar la aplicación. `pg_dump` respalda una base a la vez. Los roles globales y sus credenciales se administran por separado.
+3. Si una migración falla, su transacción se revierte. Si ya se confirmó, restaure primero en una base aparte, valide los datos y coordine el cambio de conexión. Conserve una copia del estado posterior si ya hubo escrituras. Los scripts `01`, `02`, `03` y `05` se reservan para entornos descartables.
+
+[Documentación de PostgreSQL sobre pg_dump](https://www.postgresql.org/docs/18/app-pgdump.html) · [Documentación sobre pg_restore](https://www.postgresql.org/docs/18/app-pgrestore.html).
 
 ## Pruebas y medición
 

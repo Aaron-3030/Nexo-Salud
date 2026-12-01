@@ -3,6 +3,7 @@ const { obtenerPorId } = require('../repositories/medico.repository');
 const { crearHash, comprobarClave } = require('./credenciales');
 const { httpError, validarId } = require('../middlewares/validators');
 const { ROLES } = require('../middlewares/permisos');
+const { texto } = require('./parametros');
 
 function validarClave(clave) {
   if (typeof clave !== 'string' || clave.length < 12 || clave.length > 128) {
@@ -12,10 +13,10 @@ function validarClave(clave) {
 }
 
 function validarIdentidad(datos) {
-  const nombre = typeof datos.nombre === 'string' ? datos.nombre.trim() : '';
+  const nombre = texto(datos.nombre, 'El nombre de la cuenta', 100, true);
   const usuario = typeof datos.usuario === 'string' ? datos.usuario.trim().toLowerCase() : '';
-  if (!nombre || nombre.length > 100 || !/^[a-z0-9][a-z0-9._-]{2,31}$/.test(usuario)) {
-    throw httpError(400, 'Ingresa un nombre y un usuario de 3 a 32 caracteres. El usuario admite letras, números, puntos, guiones y guiones bajos.');
+  if (!/^[a-z0-9][a-z0-9._-]{2,31}$/.test(usuario)) {
+    throw httpError(400, 'Ingresa un usuario de 3 a 32 caracteres. Usa letras, números, puntos, guiones o guiones bajos.');
   }
   return { usuario, nombre };
 }
@@ -56,9 +57,9 @@ async function crear(datos = {}) {
 }
 
 async function editar(id, datos = {}, actor) {
-  const nombre = typeof datos.nombre === 'string' ? datos.nombre.trim() : '';
-  if (!nombre || nombre.length > 100 || typeof datos.activo !== 'boolean') {
-    throw httpError(400, 'Ingresa el nombre y el estado de la cuenta.');
+  const nombre = texto(datos.nombre, 'El nombre de la cuenta', 100, true);
+  if (typeof datos.activo !== 'boolean') {
+    throw httpError(400, 'Selecciona el estado de la cuenta.');
   }
   const rol = await asignacion(datos);
   if (actor.id_usuario === id && (rol.rol !== actor.rol || !datos.activo)) {

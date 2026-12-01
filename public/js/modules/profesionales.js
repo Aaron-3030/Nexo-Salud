@@ -52,12 +52,12 @@ const ProfesionalesModule = (() => {
 
   function editar(m = {}) {
     UI.render(editor(),formulario(m.id_medico ? 'Editar profesional' : 'Nuevo profesional','medico',UI.html`
-      ${G.campo('Nombres','nombres',m.nombres,{ obligatorio:true,max:80 })}
-      ${G.campo('Apellidos','apellidos',m.apellidos,{ obligatorio:true,max:80 })}
-      ${G.campo('DNI','dni',m.dni,{ max:8 })}
-      ${G.campo('Colegiatura','colegiatura',m.colegiatura,{ max:24 })}
-      ${G.campo('Teléfono','telefono',m.telefono,{ tipo:'tel',max:15 })}
-      ${G.campo('Correo','correo',m.correo,{ tipo:'email',max:100 })}
+      ${G.campo('Nombres','nombres',m.nombres,{ obligatorio:true,max:80,patron:G.patrones.nombre })}
+      ${G.campo('Apellidos','apellidos',m.apellidos,{ obligatorio:true,max:80,patron:G.patrones.nombre })}
+      ${G.campo('DNI','dni',m.dni,{ obligatorio:!m.id_medico || Boolean(m.dni),max:8,digitos:true,patron:'[0-9]{8}',ayuda:'Escribe 8 dígitos.' })}
+      ${G.campo('Colegiatura','colegiatura',m.colegiatura,{ max:24,patron:G.patrones.colegiatura })}
+      ${G.campo('Teléfono','telefono',m.telefono,{ tipo:'tel',max:15,patron:G.patrones.telefono })}
+      ${G.campo('Correo','correo',m.correo,{ tipo:'email',max:100,patron:G.patrones.correo })}
       ${G.campo('Sede','id_sede',m.id_sede,{ lista:G.sedes('Selecciona una sede'),obligatorio:true })}
       ${G.campo('Especialidad','id_especialidad',m.id_especialidad,{ lista:opciones(),obligatorio:true })}
       ${G.campo('Estado','activo',m.activo===false ? 'false' : 'true',{ lista:G.estados.slice(1) })}

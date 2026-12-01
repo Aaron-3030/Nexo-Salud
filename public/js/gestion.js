@@ -3,17 +3,25 @@ const Gestion = (() => {
   const estados = [['','Todos'],['true','Activo'],['false','Inactivo']];
   const roles = [['administrador','Administrador'],['recepcion','Recepción'],['medico','Médico'],['supervisor','Supervisión']];
   const dias = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+  const patrones = {
+    nombre: String.raw` *\p{L}[\p{L}\p{M}'’.\- ]*`,
+    telefono: String.raw`(?=(?:[^0-9]*[0-9]){6})\+?[0-9 \(\)\-]+`,
+    correo: String.raw`[^@\s]+@[^@\s]+\.[^@\s]+`,
+    colegiatura: String.raw` *[a-zA-Z0-9]+(?:[\- ][a-zA-Z0-9]+)* *`
+  };
 
   function campo(etiqueta, name, valor = '', opciones = {}) {
-    const { tipo = 'text', obligatorio = false, max, lista, min } = opciones;
+    const { tipo = 'text', obligatorio = false, max, lista, min, patron, digitos, ayuda } = opciones;
     const input = lista ? UI.html`<select class="form-control" name="${name}" ${obligatorio ? UI.raw('required') : ''}>
       ${lista.map(([id,texto]) => UI.html`<option value="${id}" ${String(id)===String(valor) ? UI.raw('selected') : ''}>${texto}</option>`)}
       </select>` : tipo === 'textarea'
       ? UI.html`<textarea class="form-control" name="${name}" maxlength="${max || 2000}" rows="3" ${obligatorio ? UI.raw('required') : ''}>${valor}</textarea>`
       : UI.html`<input class="form-control" name="${name}" type="${tipo}" value="${valor ?? ''}"
           ${max ? UI.html`maxlength="${max}"` : ''} ${min ? UI.html`minlength="${min}"` : ''}
+          ${patron ? UI.html`pattern="${patron}"` : ''} ${digitos ? UI.raw('inputmode="numeric" data-solo-digitos') : ''}
+          ${ayuda ? UI.html`title="${ayuda}"` : ''}
           ${obligatorio ? UI.raw('required') : ''}>`;
-    return UI.html`<label class="gestion-campo">${etiqueta}${input}</label>`;
+    return UI.html`<label class="gestion-campo">${etiqueta}${input}${ayuda ? UI.html`<small class="form-hint">${ayuda}</small>` : ''}</label>`;
   }
 
   const boton = (texto, accion, id = '') => UI.html`<button type="button" class="btn btn-secondary btn-sm" data-gestion="${accion}" data-id="${id}">${texto}</button>`;
@@ -65,5 +73,5 @@ const Gestion = (() => {
     }
   }
 
-  return { root, campo, boton, aviso, acciones, sedes, estados, roles, dias, entrada, hora, minutos, diaLima, tabla, barras, estado, error, enviar };
+  return { root, campo, boton, aviso, acciones, sedes, estados, roles, dias, entrada, hora, minutos, diaLima, tabla, barras, estado, error, enviar, patrones };
 })();

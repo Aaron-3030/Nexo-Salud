@@ -54,6 +54,17 @@ describe('validarPacientePayload · creación', () => {
     assert.equal(lanza(() => V.validarPacientePayload({ ...base, alergias: 'Penicilina\nPolen' })), null);
   });
 
+  it('conserva los ceros iniciales y rechaza teléfonos sin suficientes dígitos y nombres con controles', () => {
+    assert.equal(V.validarPacientePayload({ ...base, dni: '01234567' }).dni, '01234567');
+    for (const dni of ['012345678', '0123A567', '0123 567', '０１２３４５６７', ' 01234567']) {
+      assert.equal(lanza(() => V.validarPacientePayload({ ...base, dni })).status, 400);
+    }
+    for (const telefono of ['(   )-', '+51 (12)', '123-45', '12345+6789']) {
+      assert.equal(lanza(() => V.validarPacientePayload({ ...base, telefono })).status, 400);
+    }
+    assert.equal(lanza(() => V.validarPacientePayload({ ...base, nombres: 'Ana\tMaría' })).status, 400);
+  });
+
   for (const sede of ['1abc', true, 99, 0, '', '1e0']) {
     it(`rechaza la sede ${JSON.stringify(sede)}`, () => assert.equal(lanza(() => V.validarPacientePayload({ ...base, id_sede_registro: sede })).status, 400));
   }

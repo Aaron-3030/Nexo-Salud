@@ -15,7 +15,7 @@ La API devuelve `fecha_nacimiento` como `AAAA-MM-DD` y `fecha_hora` como `AAAA-M
 | Método y ruta | Parámetros | Respuesta correcta |
 |---|---|---|
 | `GET /health` | – | `200` (BD conectada) o `503` (BD sin respuesta) |
-| `GET /api/acceso` | – | `200` `{ rol, demo_rollback }` |
+| `GET /api/acceso` | – | `200` `{ rol, demo_rollback }` y `demo_dni` para cuentas persistentes |
 | `POST /api/acceso/iniciar` | cuerpo JSON `{ usuario, clave }` | `200` `{ rol }` con cookie de sesión · `401` si las credenciales son incorrectas |
 | `POST /api/acceso/cerrar` | cuerpo JSON `{}` | `200` `{ ok: true }` y elimina la cookie |
 | `GET /api/sedes` | – | `200` arreglo de sedes |
@@ -26,7 +26,8 @@ La API devuelve `fecha_nacimiento` como `AAAA-MM-DD` y `fecha_hora` como `AAAA-M
 | `GET /api/pacientes` | `vista`, `q`, `limit`, `despues_de` (opcionales) | `200` arreglo de pacientes |
 | `GET /api/pacientes/:id` | `?vista=publica\|completa` (opcional) | `200` paciente · `404` |
 | `POST /api/pacientes` | cuerpo JSON (sección 3) | `201` `{ id_paciente }` |
-| `PUT /api/pacientes/:id` | cuerpo JSON parcial | `200` `{ ok, mensaje }` · `404` |
+| `POST /api/pacientes/consultar-dni` | `{ dni }` como texto de 8 dígitos | Recepción con `NEXO_DNI_DEMO=true`. `200` `{ sugerencia }`, con `nombres` y `apellidos` ficticios para `00000000`, o `null` para otros DNI. `400` si el formato es inválido y `404` si la función está desactivada |
+| `PUT /api/pacientes/:id` | cuerpo JSON parcial. Recepción conserva el DNI existente | `200` `{ ok, mensaje }` · `404` |
 | `DELETE /api/pacientes/:id` | – | `403` en la aplicación principal. Contrato cubierto en pruebas aisladas |
 | `GET /api/citas` | `id_sede`, `estado`, `limit`, `antes_de` (opcionales) | `200` arreglo de citas |
 | `GET /api/citas/:id` | – | `200` cita · `404` |
@@ -50,7 +51,7 @@ Las cuentas persistentes reciben `cuenta` y `permisos` en `GET /api/acceso`. Los
 | `PUT /api/usuarios/:id/clave` | `nueva` | Administración, invalida sesiones |
 | `PUT /api/usuarios/mi-clave` | `actual`, `nueva` | Titular de la cuenta, invalida sesiones |
 | `GET /api/profesionales` | `q`, `sede`, `especialidad`, `activo`, `desde` | Administración, página de profesionales |
-| `POST /api/profesionales` | nombres, apellidos, sede, especialidad y contacto opcional | Administración, `201` |
+| `POST /api/profesionales` | nombres, apellidos, DNI de 8 dígitos como texto, sede, especialidad y contacto opcional | Administración, `201` |
 | `PUT /api/profesionales/:id` | datos del profesional y estado | Administración |
 | `GET /api/profesionales/:id/horarios` | — | Administración, horarios |
 | `POST /api/profesionales/:id/horarios` | `dia` ISO, `inicio_min`, `fin_min`, `intervalo_min`, `activo` | Administración, `201` |

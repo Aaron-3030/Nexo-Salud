@@ -5,7 +5,7 @@
 // =====================================================================
 
 const pacienteService = require('../services/paciente.service');
-const { httpError, validarPacientePayload, validarVistaPacientes, validarFiltrosPacientes } = require('../middlewares/validators');
+const { httpError, validarPacientePayload, validarVistaPacientes, validarFiltrosPacientes, esDniValido } = require('../middlewares/validators');
 const { autorizado, exigirSede } = require('../middlewares/permisos');
 
 function vistaPermitida(req) {
@@ -65,6 +65,20 @@ async function crearPaciente(req, res) {
   res.status(201).json(resultado);
 }
 
+function consultaDniDisponible(req) {
+  return req.cuentaClinica?.rol === 'recepcion' && process.env.NEXO_DNI_DEMO === 'true';
+}
+
+function consultarDni(req, res) {
+  if (!consultaDniDisponible(req)) throw httpError(404, 'La consulta de DNI de demostración no está habilitada.');
+  const { dni } = req.body || {};
+  if (!esDniValido(dni)) {
+    throw httpError(400, 'Ingresa exactamente 8 dígitos para consultar el DNI.');
+  }
+  const sugerencia = dni === '00000000' ? { nombres: 'Andrea', apellidos: 'Ríos Ejemplo' } : null;
+  res.status(200).json({ sugerencia });
+}
+
 /**
  * PUT /api/pacientes/:id
  */
@@ -72,6 +86,7 @@ async function actualizarPaciente(req, res) {
   const id = req.params.id;
   const payloadSanitizado = validarPacientePayload(req.body, true);
   if (req.cuentaClinica) {
+    if (payloadSanitizado.dni !== undefined) throw httpError(400, 'El DNI de una ficha registrada se conserva al editarla.');
     const paciente = await pacienteService.obtenerPacientePorId(id, { soloPublico: true });
     exigirSede(req.cuentaClinica, paciente.id_sede_registro);
     verificarCamposAdministrativos(req, payloadSanitizado);
@@ -93,6 +108,8 @@ module.exports = {
   listarPacientes,
   obtenerPacientePorId,
   crearPaciente,
+  consultaDniDisponible,
+  consultarDni,
   actualizarPaciente,
   eliminarPaciente
 };

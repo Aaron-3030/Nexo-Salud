@@ -17,6 +17,9 @@ const PacientesModule = (() => {
   let paginador;
   let esperaBusqueda;
   let numeroConsulta = 0; // descarta respuestas viejas si se cambia de modo rápidamente
+  let consultaDni = 0;
+  const nombresDni = ['nombres', 'apellidos'];
+  let sugerenciasDni = {};
 
   const esPublica = () => vista === 'publica';
   const columnasVisibles = () => esPublica() ? 6 : 8;
@@ -170,13 +173,60 @@ const PacientesModule = (() => {
   }
 
   function validarPaso1() {
+    const dni = document.getElementById('paciente-dni');
     const nombres = document.getElementById('paciente-nombres');
     const apellidos = document.getElementById('paciente-apellidos');
     const nacimiento = document.getElementById('paciente-nacimiento');
     const sexo = document.getElementById('paciente-sexo');
     const sede = document.getElementById('paciente-sede');
 
-    return nombres.reportValidity() && apellidos.reportValidity() && nacimiento.reportValidity() && sexo.reportValidity() && sede.reportValidity();
+    return dni.reportValidity() && nombres.reportValidity() && apellidos.reportValidity() && nacimiento.reportValidity() && sexo.reportValidity() && sede.reportValidity();
+  }
+
+  function prepararIdentificacion({ crear, visible }) {
+    consultaDni += 1;
+    sugerenciasDni = {};
+    document.getElementById('paciente-nacimiento').max = Gestion.diaLima();
+    document.getElementById('grupo-dni-paciente').hidden = !visible;
+    document.getElementById('paciente-dni').disabled = !crear;
+    document.getElementById('estado-dni-paciente').textContent = crear && document.documentElement.dataset.demoDni === 'activa'
+      ? 'Puedes probar el autocompletado con el DNI ficticio 00000000.' : '';
+  }
+
+  async function autocompletarDni({ target: dni }) {
+    if (dni.disabled || document.documentElement.dataset.demoDni !== 'activa') return;
+    const turno = ++consultaDni;
+    const documento = dni.value;
+    const estado = document.getElementById('estado-dni-paciente');
+    for (const nombre of nombresDni) {
+      const campo = document.getElementById('paciente-' + nombre);
+      if (campo.value === sugerenciasDni[nombre]) campo.value = '';
+    }
+    sugerenciasDni = {};
+    estado.textContent = '';
+    if (!/^[0-9]{8}$/.test(documento)) return;
+
+    const sigueVigente = () => turno === consultaDni && dni.value === documento && !dni.disabled
+      && document.getElementById('modal-paciente').classList.contains('active');
+    estado.textContent = 'Buscando datos de demostración…';
+    try {
+      const { sugerencia } = await API.post('/pacientes/consultar-dni', { dni: documento });
+      if (!sigueVigente()) return;
+      if (!sugerencia) {
+        estado.textContent = 'Escribe los datos del paciente para continuar.';
+        return;
+      }
+      for (const nombre of nombresDni) {
+        const campo = document.getElementById('paciente-' + nombre);
+        if (!campo.value.trim()) {
+          campo.value = sugerencia[nombre];
+          sugerenciasDni[nombre] = campo.value;
+        }
+      }
+      estado.textContent = 'Datos ficticios de ejemplo. Revisa los nombres y completa la ficha.';
+    } catch {
+      if (sigueVigente()) estado.textContent = 'Puedes continuar escribiendo los datos manualmente.';
+    }
   }
 
   /** Muestra u oculta el bloque confidencial del formulario (oculto = deshabilitado: no se valida ni se envía). */
@@ -193,7 +243,7 @@ const PacientesModule = (() => {
     document.getElementById('form-paciente').reset();
     document.getElementById('paciente-id').value = '';
     document.getElementById('modal-paciente-title').textContent = 'Registrar paciente';
-    document.getElementById('paciente-dni').disabled = false;
+    prepararIdentificacion({ crear: true, visible: true });
     mostrarBloqueSensible(true);
     irAPaso(1);
     UI.openModal('modal-paciente');
@@ -205,21 +255,21 @@ const PacientesModule = (() => {
       const p = await API.get(API.url(`/pacientes/${idPaciente}`, { vista }));
       document.getElementById('form-paciente').reset();
       document.getElementById('paciente-id').value = p.id_paciente;
+      prepararIdentificacion({ crear: false, visible: !esPublica() });
 
       document.getElementById('paciente-nombres').value = p.nombres || '';
       document.getElementById('paciente-apellidos').value = p.apellidos || '';
       document.getElementById('paciente-nacimiento').value = p.fecha_nacimiento ? String(p.fecha_nacimiento).substring(0, 10) : '';
-      document.getElementById('paciente-sexo').value = p.sexo || 'M';
+      document.getElementById('paciente-sexo').value = p.sexo || '';
       document.getElementById('paciente-sede').value = String(p.id_sede_registro || '1');
 
       if (esPublica()) {
         document.getElementById('modal-paciente-title').textContent = `Editar datos básicos · paciente #${p.id_paciente}`;
         mostrarBloqueSensible(false);
       } else {
-        document.getElementById('modal-paciente-title').textContent = `Editar ficha completa · paciente #${p.id_paciente}`;
+        document.getElementById('modal-paciente-title').textContent = `Editar ficha y contacto · paciente #${p.id_paciente}`;
         mostrarBloqueSensible(true);
         document.getElementById('paciente-dni').value = p.dni || '';
-        document.getElementById('paciente-dni').disabled = true; // el DNI es el identificador único: no se edita
         document.getElementById('paciente-telefono').value = p.telefono || '';
         document.getElementById('paciente-correo').value = p.correo || '';
         document.getElementById('paciente-direccion').value = p.direccion || '';
@@ -248,16 +298,15 @@ const PacientesModule = (() => {
       id_sede_registro: Number(valor('paciente-sede'))
     };
 
-    // El bloque confidencial solo se envía si está visible. Un campo opcional vacío ("")
-    // borra el dato guardado; el DNI solo se envía al crear.
+    // Los campos opcionales vacíos se borran cuando el contacto está visible.
     if (!document.getElementById('fieldset-sensible').disabled) {
       Object.assign(payload, {
         telefono: valor('paciente-telefono'),
         correo: valor('paciente-correo'),
         direccion: valor('paciente-direccion'),
       });
-      if (!esEdicion) payload.dni = valor('paciente-dni');
     }
+    if (!esEdicion) payload.dni = valor('paciente-dni');
 
     btnSubmit.disabled = true;
     btnSubmit.textContent = 'Guardando datos...';
@@ -275,7 +324,7 @@ const PacientesModule = (() => {
       App.recargarSiIniciada('dashboard');
       App.recargarSiIniciada('distribucion');
     } catch (err) {
-      UI.showToast('No se pudo registrar al paciente', err.message, 'error', 6000);
+      UI.showToast('No se pudo guardar la ficha', err.message, 'error', 6000);
     } finally {
       btnSubmit.disabled = false;
       btnSubmit.textContent = 'Guardar paciente';
@@ -316,7 +365,9 @@ const PacientesModule = (() => {
     if (btnNuevo) btnNuevo.addEventListener('click', abrirCrear);
 
     const form = document.getElementById('form-paciente');
-    if (form) form.addEventListener('submit', guardarPaciente);
+    form.addEventListener('submit', guardarPaciente);
+    UI.revelarPasoInvalido(form, irAPaso);
+    document.getElementById('paciente-dni').addEventListener('input', autocompletarDni);
 
     // 5. Navegación del stepper
     const btnNext = document.getElementById('btn-paciente-next');

@@ -94,15 +94,49 @@ describe('Nexo Salud sobre PostgreSQL', { skip: !destino && 'Define TEST_DATABAS
     assert.equal(formato,'scrypt-v1');
   });
 
+  it('valida el DNI del paciente, conserva el documento y autocompleta solo datos ficticios para recepción',async (t) => {
+    const bandera = process.env.NEXO_DNI_DEMO;
+    t.after(() => {
+      if (bandera === undefined) delete process.env.NEXO_DNI_DEMO;
+      else process.env.NEXO_DNI_DEMO = bandera;
+    });
+    const ruta = '/api/pacientes/consultar-dni';
+    process.env.NEXO_DNI_DEMO = 'false';
+    assert.equal((await api('POST',ruta,'recepcion1',{dni:'00000000'})).status,404);
+    process.env.NEXO_DNI_DEMO = 'true';
+    assert.equal((await api('GET','/api/acceso','recepcion1')).cuerpo.demo_dni,true);
+    assert.equal((await api('POST',ruta,null,{dni:'00000000'})).status,401);
+    assert.equal((await api('POST',ruta,'supervisor',{dni:'00000000'})).status,403);
+    for (const dni of ['0000000A','0000000','000000000',0]) {
+      const entrada = {nombres:'Nombre',apellidos:'Ficticio',fecha_nacimiento:'1990-05-05',sexo:'F',id_sede_registro:1,dni};
+      assert.equal((await api('POST',ruta,'recepcion1',{dni})).status,400);
+      assert.equal((await api('POST','/api/pacientes','recepcion1',entrada)).status,400);
+    }
+    const demo = await api('POST',ruta,'recepcion1',{dni:'00000000'});
+    assert.equal(demo.status,200);
+    assert.deepEqual(demo.cuerpo,{sugerencia:{nombres:'Andrea',apellidos:'Ríos Ejemplo'}});
+    assert.deepEqual((await api('POST',ruta,'recepcion1',{dni:'00000001'})).cuerpo,{sugerencia:null});
+    const ficha = '/api/pacientes/'+datos.paciente;
+    const anterior = (await api('GET',ficha+'?vista=completa','recepcion1')).cuerpo.dni;
+    assert.equal((await api('PUT',ficha,'recepcion1',{dni:'01010101'})).status,400);
+    assert.equal((await api('GET',ficha+'?vista=completa','recepcion1')).cuerpo.dni,anterior);
+  });
+
   it('valida colegiatura, especialidad y horarios incompatibles',async () => {
     const es=await api('POST','/api/especialidades','admin',{nombre:'Especialidad sintética'});
     assert.equal(es.status,201,JSON.stringify(es.cuerpo));
     const medico={nombres:'Marta',apellidos:'Prueba',dni:'99910811',colegiatura:'PR-101',
       id_sede:1,id_especialidad:es.cuerpo.id_especialidad};
+    for (const cambio of [{dni:undefined},{dni:'9991081A'},{dni:99910811},{nombres:'Marta 2'},{telefono:'(    )'},{colegiatura:'PR@101'},{telefono:'123456\u0000'}]) {
+      assert.equal((await api('POST','/api/profesionales','admin',{...medico,...cambio})).status,400);
+    }
     const alta=await api('POST','/api/profesionales','admin',medico);
     assert.equal(alta.status,201,JSON.stringify(alta.cuerpo));
     datos.medicoNuevo=alta.cuerpo.id_medico;
     datos.medicoFicha=medico;
+    assert.equal((await api('PUT','/api/profesionales/'+datos.medicoNuevo,'admin',{...medico,dni:undefined})).status,200);
+    const {rows:[identidad]}=await bd.query('SELECT dni FROM medico WHERE id_medico=$1',[datos.medicoNuevo]);
+    assert.equal(identidad.dni,medico.dni);
     assert.equal((await api('POST','/api/profesionales','admin',{...medico,dni:'99910812'})).status,409);
     assert.equal((await api('POST','/api/profesionales','admin',{...medico,dni:'99910812',colegiatura:'PR-102',id_especialidad:99999})).status,400);
     const h={dia:1,inicio_min:480,fin_min:600,intervalo_min:30,activo:true};
@@ -332,7 +366,7 @@ describe('Nexo Salud sobre PostgreSQL', { skip: !destino && 'Define TEST_DATABAS
     const primera=await categoria('Especialidad al programar');
     const segunda=await categoria('Especialidad al atender');
     const tercera=await categoria('Especialidad posterior');
-    const ficha={nombres:'Profesional',apellidos:'Ficticio',id_sede:1,activo:true};
+    const ficha={nombres:'Profesional',apellidos:'Ficticio',dni:'09911600',id_sede:1,activo:true};
     const alta=await api('POST','/api/profesionales','admin',{...ficha,id_especialidad:primera});
     assert.equal(alta.status,201,JSON.stringify(alta.cuerpo));
     const profesional=alta.cuerpo.id_medico;

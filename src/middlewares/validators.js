@@ -39,10 +39,11 @@ const LIMITES = {
 const ID_MAXIMO = 2147483647; // Límite de INTEGER en PostgreSQL
 
 const REGEX_DNI = /^[0-9]{8}$/;
+const esDniValido = (valor) => typeof valor === 'string' && valor.length === 8 && REGEX_DNI.test(valor);
 const REGEX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // Empieza con letra; admite letras (con tildes), espacios, apóstrofe, punto y guion
-const REGEX_NOMBRE = /^[\p{L}\p{M}][\p{L}\p{M}'’.\- ]*$/u;
-const REGEX_TELEFONO = /^[0-9+()\-\s]{6,15}$/;
+const REGEX_NOMBRE = /^\p{L}[\p{L}\p{M}'’.\- ]*$/u;
+const REGEX_TELEFONO = /^(?=(?:[^0-9]*[0-9]){6})\+?[0-9()\- ]+$/;
 const REGEX_FECHA = /^(\d{4})-(\d{2})-(\d{2})$/;
 const REGEX_FECHA_HORA = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/;
 // Caracteres de control (incluye NUL, que PostgreSQL no admite en texto)
@@ -166,7 +167,7 @@ function crearContexto(body, esActualizacion) {
  *           msgInvalido, multilinea, colapsar (junta espacios repetidos).
  */
 function leerCampo(ctx, campo, etiqueta, opciones = {}) {
-  const { requerido = false, max, regex, permitidos, msgInvalido, multilinea = false, colapsar = false } = opciones;
+  const { requerido = false, max, regex, permitidos, msgInvalido, multilinea = false, colapsar = false, estricto = false } = opciones;
   const { body, esActualizacion, errores } = ctx;
   const crudo = body[campo];
 
@@ -195,14 +196,14 @@ function leerCampo(ctx, campo, etiqueta, opciones = {}) {
     return undefined;
   }
 
-  let texto = crudo.trim();
-  if (colapsar) texto = texto.replace(/\s+/g, ' ');
-
   const patronControl = multilinea ? REGEX_CONTROL_MULTILINEA : REGEX_CONTROL;
-  if (patronControl.test(texto)) {
+  if (patronControl.test(crudo)) {
     errores.push(`${etiqueta} contiene caracteres no permitidos.`);
     return undefined;
   }
+
+  let texto = estricto ? crudo : crudo.trim();
+  if (colapsar) texto = texto.replace(/ +/g, ' ');
 
   // Array.from cuenta caracteres Unicode igual que PostgreSQL (un emoji = 1)
   if (max && Array.from(texto).length > max) {
@@ -372,12 +373,12 @@ function validarPacientePayload(body, esActualizacion = false) {
     }),
     id_sede_registro: leerSede(ctx, 'id_sede_registro', 'La sede de registro'),
     dni: leerCampo(ctx, 'dni', 'El DNI', {
-      requerido: true, regex: REGEX_DNI,
+      requerido: true, regex: REGEX_DNI, estricto: true,
       msgInvalido: 'El DNI debe tener exactamente 8 dígitos numéricos.'
     }),
     telefono: leerCampo(ctx, 'telefono', 'El teléfono', {
       max: LIMITES.telefono, regex: REGEX_TELEFONO,
-      msgInvalido: 'El teléfono solo puede contener dígitos, espacios y los símbolos + ( ) - (mínimo 6 caracteres).'
+      msgInvalido: 'Ingresa un teléfono con al menos 6 dígitos. Puedes usar espacios, guiones, paréntesis y un + al inicio.'
     }),
     correo: leerCampo(ctx, 'correo', 'El correo electrónico', {
       max: LIMITES.correo, regex: REGEX_EMAIL,
@@ -586,6 +587,11 @@ module.exports = {
   httpError,
   hoyLima,
   esFechaReal,
+  esDniValido,
+  REGEX_NOMBRE,
+  REGEX_TELEFONO,
+  REGEX_EMAIL,
+  REGEX_CONTROL_MULTILINEA,
   LIMITES,
   SEXOS_VALIDOS,
   ESTADOS_CITA,

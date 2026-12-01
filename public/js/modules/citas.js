@@ -410,7 +410,8 @@ const CitasModule = (() => {
     const btnNueva = document.getElementById('btn-nueva-cita');
     if (btnNueva) btnNueva.addEventListener('click', () => abrirCrear());
     const form = document.getElementById('form-cita');
-    if (form) form.addEventListener('submit', guardarCita);
+    form.addEventListener('submit', guardarCita);
+    UI.revelarPasoInvalido(form, irAPaso);
 
     // 6. Navegación del stepper de cita
     const btnNext = document.getElementById('btn-cita-next');

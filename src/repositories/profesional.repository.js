@@ -53,7 +53,7 @@ async function guardarMedico(id, d) {
       impedirCambiosConCitas(await citasFuturas(client,[id]));
     }
     const { rows } = await client.query(`
-    UPDATE medico SET nombres=$1,apellidos=$2,dni=$3,colegiatura=$4,telefono=$5,correo=$6,
+    UPDATE medico SET nombres=$1,apellidos=$2,dni=COALESCE($3,medico.dni),colegiatura=$4,telefono=$5,correo=$6,
       activo=$7,id_especialidad=$8,id_sede=$9${compatibilidad ? ',especialidad=e.nombre' : ''},actualizado_en=now()
     FROM especialidad e WHERE id_medico=$10 AND e.id_especialidad=$8 AND (e.activa OR (medico.id_especialidad=$8 AND (medico.activo OR NOT $7)))
     RETURNING medico.id_medico

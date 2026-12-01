@@ -317,6 +317,38 @@ const UI = (() => {
     return `${hoyISO(fecha)}T${dos(fecha.getHours())}:${dos(fecha.getMinutes())}`;
   }
 
+  function prepararCamposNumericos() {
+    const esNumerico = (campo) => campo instanceof Element && campo.matches('[data-solo-digitos]');
+    document.addEventListener('beforeinput', (e) => {
+      if (esNumerico(e.target) && e.data && /[^0-9]/.test(e.data)) e.preventDefault();
+    });
+    document.addEventListener('paste', (e) => {
+      const campo = e.target;
+      if (!esNumerico(campo)) return;
+      const texto = e.clipboardData?.getData('text/plain') ?? '';
+      const longitudRestante = campo.value.length - (campo.selectionEnd - campo.selectionStart);
+      if (/[^0-9]/.test(texto) || longitudRestante + texto.length > campo.maxLength) e.preventDefault();
+    });
+    document.addEventListener('drop', (e) => {
+      if (esNumerico(e.target)) e.preventDefault();
+    });
+    document.addEventListener('input', (e) => {
+      const campo = e.target;
+      if (esNumerico(campo) && (/[^0-9]/.test(campo.value) || campo.value.length > campo.maxLength)) campo.value = '';
+    }, true);
+  }
+
+  function revelarPasoInvalido(form, irAPaso) {
+    form.addEventListener('invalid', (e) => {
+      const primero = Array.from(form.elements).find((campo) => campo.willValidate && !campo.validity.valid);
+      if (primero !== e.target) return;
+      const panel = primero.closest('.step-pane');
+      if (panel?.classList.contains('hidden-step')) {
+        irAPaso(Array.from(form.querySelectorAll('.step-pane')).indexOf(panel) + 1);
+      }
+    }, true);
+  }
+
   function paginador(id, cursorDe, cargar) {
     const navegacion = document.getElementById(id);
     const anterior = navegacion.querySelector('[data-pagina-anterior]');
@@ -387,6 +419,8 @@ const UI = (() => {
     formatDateTime,
     formatInstantLima,
     hoyISO,
-    fechaHoraLocal
+    fechaHoraLocal,
+    prepararCamposNumericos,
+    revelarPasoInvalido
   };
 })();

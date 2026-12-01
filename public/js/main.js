@@ -275,22 +275,18 @@ const App = (() => {
   /**
    * Ajustes de los formularios que dependen de la fecha de hoy.
    */
-  function prepararFormularios() {
-    const nacimiento = document.getElementById('paciente-nacimiento');
-    if (nacimiento) nacimiento.max = UI.hoyISO(); // no se puede nacer en el futuro
-  }
-
   function inicializar() {
     registrarEventosGlobales();
-    prepararFormularios();
+    UI.prepararCamposNumericos();
 
-    API.get('/acceso').then(({ rol, demo_rollback, cuenta: datosCuenta, permisos: permisosCuenta }) => {
+    API.get('/acceso').then(({ rol, demo_rollback, demo_dni, cuenta: datosCuenta, permisos: permisosCuenta }) => {
       cuenta = datosCuenta;
       permisos = permisosCuenta;
       document.documentElement.dataset.rolClinica = rol;
       const perfil = document.getElementById('perfil-rol');
       if (perfil) perfil.textContent = cuenta?.nombre || 'Mi cuenta';
       if (demo_rollback) document.documentElement.dataset.demoRollback = 'activa';
+      if (demo_dni) document.documentElement.dataset.demoDni = 'activa';
       document.querySelectorAll('.nav-item[data-view]').forEach((item) => {
         const vista = VISTAS[item.dataset.view];
         item.hidden = Boolean(vista.permiso && !permite(vista.permiso));

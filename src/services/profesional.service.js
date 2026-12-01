@@ -1,7 +1,7 @@
 const repo = require('../repositories/profesional.repository');
 const medico = require('../repositories/medico.repository');
 const citas = require('../repositories/cita.repository');
-const { httpError, validarId } = require('../middlewares/validators');
+const { httpError, validarId, esDniValido, REGEX_NOMBRE, REGEX_TELEFONO, REGEX_EMAIL } = require('../middlewares/validators');
 const { exigirSede } = require('../middlewares/permisos');
 const { texto, idOpcional, booleano, estadoFiltro, fecha } = require('./parametros');
 
@@ -15,15 +15,23 @@ async function listar(query) {
 }
 
 async function guardar(id, datos = {}) {
-  const dni = texto(datos.dni, 'El DNI', 8);
+  const dni = datos.dni === '' ? null : (datos.dni ?? null);
   const correo = texto(datos.correo, 'El correo', 100);
   const telefono = texto(datos.telefono, 'El teléfono', 15);
-  if (dni && !/^\d{8}$/.test(dni)) throw httpError(400, 'El DNI debe tener ocho dígitos.');
-  if (correo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) throw httpError(400, 'Revisa el correo electrónico.');
-  if (telefono && !/^[\d +()-]{6,15}$/.test(telefono)) throw httpError(400, 'Revisa el número de teléfono.');
+  const nombres = texto(datos.nombres, 'Nombres', 80, true).replace(/ +/g, ' ');
+  const apellidos = texto(datos.apellidos, 'Apellidos', 80, true).replace(/ +/g, ' ');
+  const colegiatura = texto(datos.colegiatura, 'La colegiatura', 24);
+  if ((!id || dni !== null) && !esDniValido(dni)) throw httpError(400, 'El DNI debe tener exactamente 8 dígitos.');
+  if (![nombres, apellidos].every((nombre) => REGEX_NOMBRE.test(nombre))) {
+    throw httpError(400, 'Los nombres y apellidos solo admiten letras, espacios, apóstrofes, puntos y guiones.');
+  }
+  if (correo && !REGEX_EMAIL.test(correo)) throw httpError(400, 'Revisa el correo electrónico.');
+  if (telefono && !REGEX_TELEFONO.test(telefono)) throw httpError(400, 'Ingresa un teléfono con al menos 6 dígitos.');
+  if (colegiatura && !/^[A-Za-z0-9]+(?:[- ][A-Za-z0-9]+)*$/.test(colegiatura)) {
+    throw httpError(400, 'La colegiatura solo admite números, letras, espacios y guiones entre caracteres.');
+  }
   const resultado = await repo.guardarMedico(id, {
-    nombres: texto(datos.nombres, 'Nombres', 80, true), apellidos: texto(datos.apellidos, 'Apellidos', 80, true),
-    dni, correo, telefono, colegiatura: texto(datos.colegiatura, 'La colegiatura', 24)?.toUpperCase() || null,
+    nombres, apellidos, dni, correo, telefono, colegiatura: colegiatura?.toUpperCase() || null,
     id_especialidad: validarId(datos.id_especialidad, 'Especialidad'), id_sede: validarId(datos.id_sede, 'Sede'),
     activo: booleano(datos.activo ?? true, 'la cuenta del profesional')
   });

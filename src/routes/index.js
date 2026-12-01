@@ -8,6 +8,7 @@ const { Router } = require('express');
 const sedeRoutes = require('./sede.routes');
 const medicoRoutes = require('./medico.routes');
 const pacienteRoutes = require('./paciente.routes');
+const { consultaDniDisponible } = require('../controllers/paciente.controller');
 const citaRoutes = require('./cita.routes');
 const distribucionRoutes = require('./distribucion.routes');
 const usuarioRoutes = require('./usuario.routes');
@@ -34,7 +35,8 @@ router.get('/acceso', (req, res) => {
     rol: req.rolClinica,
     ...(req.cuentaClinica && {
       cuenta: req.cuentaClinica,
-      permisos: permisosDe(req.rolClinica)
+      permisos: permisosDe(req.rolClinica),
+      demo_dni: consultaDniDisponible(req)
     }),
     demo_rollback: autorizado(req,'demo:ejecutar') && process.env.CLINICA_DEMO_ROLLBACK === 'true'
   });

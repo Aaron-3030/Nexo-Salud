@@ -392,22 +392,28 @@
             <div class="step-line" id="step-line-paciente"></div>
             <div class="step-indicator" id="step-ind-paciente-2">
               <span class="step-badge">2</span>
-              <span>Contacto y Salud</span>
+              <span>Contacto</span>
             </div>
           </div>
 
           <!-- Paso 1: Datos Personales (Identificación) -->
           <div class="step-pane" id="pane-paciente-1">
             <fieldset class="form-fieldset">
-              <legend class="form-legend publico">1. Datos Personales</legend>
+              <legend class="form-legend publico">1. Datos personales</legend>
+                <div id="grupo-dni-paciente" class="form-group">
+                  <label for="paciente-dni">DNI *</label>
+                  <input type="text" id="paciente-dni" class="form-control" maxlength="8" pattern="[0-9]{8}" required inputmode="numeric" autocomplete="off" data-solo-digitos title="Exactamente 8 dígitos" aria-describedby="ayuda-dni-paciente estado-dni-paciente">
+                  <span id="ayuda-dni-paciente" class="form-hint">Escribe los 8 dígitos del documento.</span>
+                  <span id="estado-dni-paciente" class="form-hint" role="status"></span>
+                </div>
               <div class="form-grid-2">
                 <div class="form-group">
                   <label for="paciente-nombres">Nombres *</label>
-                  <input type="text" id="paciente-nombres" class="form-control" required placeholder="Ej: Carlos Alberto" maxlength="80" autocomplete="off">
+                  <input type="text" id="paciente-nombres" class="form-control" required placeholder="Ej: Carlos Alberto" maxlength="80" autocomplete="off" pattern=" *\p{L}[\p{L}\p{M}'’.\- ]*" title="Usa letras, espacios, apóstrofes, puntos y guiones">
                 </div>
                 <div class="form-group">
                   <label for="paciente-apellidos">Apellidos *</label>
-                  <input type="text" id="paciente-apellidos" class="form-control" required placeholder="Ej: Ramos Mendoza" maxlength="80" autocomplete="off">
+                  <input type="text" id="paciente-apellidos" class="form-control" required placeholder="Ej: Ramos Mendoza" maxlength="80" autocomplete="off" pattern=" *\p{L}[\p{L}\p{M}'’.\- ]*" title="Usa letras, espacios, apóstrofes, puntos y guiones">
                 </div>
               </div>
 
@@ -438,26 +444,18 @@
             </fieldset>
           </div>
 
-          <!-- Paso 2: Contacto y Antecedentes (Sensible) -->
+          <!-- Paso 2: Contacto -->
           <div class="step-pane hidden-step" id="pane-paciente-2">
             <fieldset id="fieldset-sensible" class="form-fieldset">
-              <legend class="form-legend sensible">2. Contacto y Antecedentes Médicos</legend>
+              <legend class="form-legend sensible">2. Datos de contacto</legend>
               <div class="form-grid-2">
-                <div class="form-group">
-                  <label for="paciente-dni">DNI (8 dígitos) *</label>
-                  <input type="text" id="paciente-dni" class="form-control" maxlength="8" pattern="[0-9]{8}" required placeholder="Ej: 71234567" inputmode="numeric" autocomplete="off" title="Exactamente 8 dígitos">
-                  <span class="form-hint">Documento único de identidad para el expediente</span>
-                </div>
                 <div class="form-group">
                   <label for="paciente-telefono">Teléfono</label>
-                  <input type="text" id="paciente-telefono" class="form-control" placeholder="Ej: 956123456" maxlength="15" inputmode="tel" autocomplete="off" pattern="[0-9+\(\)\- ]{6,15}" title="Entre 6 y 15 caracteres: dígitos, espacios y los símbolos + ( ) -">
+                  <input type="tel" id="paciente-telefono" class="form-control" placeholder="Ej: 956123456" maxlength="15" autocomplete="off" pattern="(?=(?:[^0-9]*[0-9]){6})\+?[0-9 \(\)\-]+" title="Al menos 6 dígitos. Puedes usar espacios, guiones, paréntesis y un + al inicio">
                 </div>
-              </div>
-
-              <div class="form-grid-2">
                 <div class="form-group">
                   <label for="paciente-correo">Correo electrónico</label>
-                  <input type="email" id="paciente-correo" class="form-control" placeholder="carlos@correo.pe" maxlength="100" autocomplete="off">
+                  <input type="email" id="paciente-correo" class="form-control" placeholder="carlos@correo.pe" maxlength="100" autocomplete="off" pattern="[^@\s]+@[^@\s]+\.[^@\s]+" title="Escribe un correo completo, como nombre@correo.pe">
                 </div>
               </div>
 
@@ -561,7 +559,7 @@
 
             <div class="form-group">
               <label for="cita-motivo">Motivo de la consulta *</label>
-              <input type="text" id="cita-motivo" class="form-control" required placeholder="Ej: Control de rutina / Consulta cardiológica" maxlength="150">
+              <input type="text" id="cita-motivo" class="form-control" required placeholder="Ej: Control de rutina / Consulta cardiológica" maxlength="150" pattern=".*\S.*" title="Escribe el motivo de la consulta">
               <span class="form-hint">Describe brevemente la molestia o consulta</span>
             </div>
           </div>

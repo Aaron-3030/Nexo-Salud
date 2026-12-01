@@ -8,6 +8,8 @@ node_modules/
 sesion.local
 *.pem
 *.key
+*.dump
+*.parcial
 
 # Logs
 npm-debug.log*

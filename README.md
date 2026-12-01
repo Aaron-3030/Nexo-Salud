@@ -22,6 +22,8 @@ La aplicación se conecta a la base configurada en `DATABASE_URL`. Con acceso au
 
 El inicio muestra datos del ámbito autorizado de cada cuenta. La configuración de profesionales y los reportes administrativos usan agregados y metadatos autorizados. El contenido del historial clínico queda reservado al profesional responsable.
 
+Para probar el autocompletado académico, configura `NEXO_DNI_DEMO=true` y reinicia el servidor. En **Recepción → Pacientes → Registrar paciente**, escribe `00000000`. Se sugieren nombres ficticios y puedes completar manualmente los demás datos. La consulta se resuelve dentro de Nexo Salud. El servicio oficial de verificación por web service requiere convenio y tiene un costo por consulta. [Servicio de RENIEC](https://www.gob.pe/13549).
+
 ## Escenario B · Reproducir el esquema y las pruebas
 
 | Comando | Destino |
@@ -38,7 +40,7 @@ Para empaquetar la entrega desde el repositorio en Windows, ejecuta `./scripts/e
 ## Documentación
 
 - [Informe académico principal](docs/INFORME_AMPLIACION.md). Arquitectura, modelo, diccionario de datos, permisos, normalización, fragmentación, transacciones y auditoría.
-- [Instalación y migraciones](docs/POSTGRES_MIGRACIONES.md). Orden de scripts, verificación, cuentas y horarios de demostración y recuperación.
+- [Instalación, respaldo y recuperación](docs/POSTGRES_MIGRACIONES.md). Orden de scripts, verificación, cuentas, horarios y ensayo de restauración.
 - [Inventario de Neon](docs/INVENTARIO_NEON.md). Objetos comprobados en modo de solo lectura y diferencias entre entornos.
 - [Contrato de la API](docs/API_CONTRATO.md) y [planes de ejecución medidos](docs/EXPLAIN_RESULTADOS.json).
 - [Demostración para cinco integrantes](docs/DEMOSTRACION_NEXO.md) y [seguimiento de implementación](docs/PLAN_IMPLEMENTACION.md).

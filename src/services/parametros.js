@@ -1,10 +1,11 @@
-const { httpError, validarId, esFechaReal } = require('../middlewares/validators');
+const { httpError, validarId, esFechaReal, REGEX_CONTROL_MULTILINEA } = require('../middlewares/validators');
 
 function texto(valor, etiqueta, max, requerido = false) {
   if (valor == null && !requerido) return null;
-  if (typeof valor !== 'string' || valor.trim().length > max || (requerido && !valor.trim())) {
+  if (typeof valor !== 'string' || Array.from(valor.trim()).length > max || (requerido && !valor.trim())) {
     throw httpError(400, `${etiqueta} debe tener ${requerido ? 'entre 1 y' : 'hasta'} ${max} caracteres.`);
   }
+  if (REGEX_CONTROL_MULTILINEA.test(valor)) throw httpError(400, `${etiqueta} contiene caracteres no permitidos.`);
   return valor.trim() || null;
 }
 

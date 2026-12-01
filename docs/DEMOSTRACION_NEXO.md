@@ -99,6 +99,8 @@ Comente el coste, las filas observadas, el tiempo y la elección del índice. Di
 
 ## Preparación de la exposición
 
+- Para mostrar la validación de una ficha, abra **Registrar paciente**, intente escribir una letra y trate de avanzar con siete dígitos. Con `NEXO_DNI_DEMO=true`, complete `00000000` para ver cómo se sugieren nombres ficticios. Use otro DNI de prueba para mostrar la captura manual.
+- Para explicar la recuperación, genere una copia de la base ficticia con `scripts/respaldar-postgres.ps1`, verifique la huella y restaure en otra base. Compare los conteos del origen y de la copia recuperada. [Procedimiento de respaldo](POSTGRES_MIGRACIONES.md#respaldo-y-recuperación).
 - Use las capturas como respaldo si falla la presentación en directo. Muestre las consultas con datos ficticios, sin credenciales, nombres de usuario, diagnósticos reales ni conexiones visibles.
 - Ensaye primero los cuatro accesos y el cambio de sesión. Pruebe la disponibilidad para la fecha de la exposición.
 - Consulte el [informe académico](INFORME_AMPLIACION.md) y ejecute `npm run test:entrega` con `TEST_DATABASE_URL` local.

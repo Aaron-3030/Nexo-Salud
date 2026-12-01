@@ -116,6 +116,30 @@ describe('UI.paginador', () => {
   });
 });
 
+describe('campos de DNI', () => {
+  it('bloquea letras y pegados inválidos sin recortar documentos', () => {
+    const { UI: interfaz, Element, document } = crearEntorno();
+    const eventos = {};
+    document.addEventListener = (evento, funcion) => { eventos[evento] = funcion; };
+    interfaz.prepararCamposNumericos();
+    const target = new Element({ matches: () => true, value: '0123', selectionStart: 0, selectionEnd: 4, maxLength: 8 });
+    const bloquea = (evento, texto) => {
+      let detenido = false;
+      eventos[evento]({target,data:texto,clipboardData:{getData:() => texto},preventDefault:() => { detenido = true; }});
+      return detenido;
+    };
+    assert.equal(bloquea('beforeinput','A'),true);
+    assert.equal(bloquea('beforeinput','0'),false);
+    assert.equal(bloquea('paste','012345678'),true);
+    assert.equal(bloquea('paste','0123A567'),true);
+    assert.equal(bloquea('paste','01234567'),false);
+    assert.equal(bloquea('drop','01234567'),true);
+    target.value = '0123B567';
+    eventos.input({target});
+    assert.equal(target.value,'');
+  });
+});
+
 describe('insignias e iconos', () => {
   it('la insignia de sede usa el nombre corto y el color de su sede', () => {
     assert.equal(String(UI.getSedeBadge(2, 'Sede Lima')), '<span class="badge-sede lima">Lima</span>');
